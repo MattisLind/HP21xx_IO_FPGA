@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "HP21xx")(type "KiCad")(uri "${KIPRJMOD}/HP21xx.pretty")(options "")(descr "Project-specific connectors and gold fingers"))
+)

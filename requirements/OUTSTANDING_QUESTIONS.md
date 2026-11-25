@@ -3,25 +3,40 @@
 ## Q-08: Integrated PCB design review
 
 The current design is [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md),
-revision **0.9, 2026-11-08**. The [initial four-sheet KiCad schematic](../hardware/integrated/README.md)
-is started; circuit review and completion precede PCB release.
-The document defines component selections, complete Usage-labelled pin maps,
-SWD-only MCU debug, the single `HP21xx_IO_FPGA.cfg` structure, HSWAPEN low,
-SUSPEND grounded and the PB0 VBUS divider. The supplied `IOB Proto Board`
-KiCad project is the mechanical input for layout, including 1.6 mm wire-wrap
-pads and 0.8 mm drills. AUX1/P67↔PB8 and AUX2/P74↔PB9 are fitted. PA4/PA5
-are uncommitted; there is no X/Y display requirement. Shared-clock, buck
-inductor/capacitor/feedback selections, 2.54 mm headers, 4P4C jack and spare
-RS-232 routing are recorded in the design. Ethernet now uses an unshielded
-TME-sourced THT RJ45 with external SMT magnetics and external LEDs. The
-expanded functional BOM includes HP channels, power and interface support,
-LCSC/TME identities and explicit provisional/TBD items. MTJ-885X1 is accepted:
-the user confirmed TME availability on 2026-11-08. The Molex alternative
-remains unselected with zero quantity; jack height/footprint review remains.
-HRO USB-C/C165948 is restored for JLCPCB SMT assembly. Both debug headers
-are vertical THT: ZL231-14PG and ZL231-20PG. Debug headers, common
-100 nF capacitors, LEDs and external magnetics are accepted; three regulator
-power indicators are included. Stock counts are not tracked.
+revision **0.11, 2026-11-25**. The [initial four-sheet KiCad schematic](../hardware/integrated/README.md)
+predates this baseline; revise its power/reset, VBUS detector, headers and rail
+labels before layout. The current requirements are:
+
+- HP-only power: shared **+3V3** and **+1V2_FPGA**, with open-drain regulator
+  PG outputs qualifying separate FPGA/MCU reset branches, independent of PON.
+  Confirm PG-capable regulator sourcing, combined 1.71 A/2 A headroom and reset
+  circuit/delay/brownout behavior. Remove the third buck, power OR and PON reset.
+- USB communications/DFU remain, requiring HP power. Use active-low PB0 NPN
+  VBUS sensing; remove the direct divider and free PA0 for expansion. Verify
+  no backpower with USB attached and HP off, including data/protection paths.
+- Prefer right-angle keyed IDC14/IDC20. Select exact parts after checking full
+  mated cable clearance; the vertical header selections are superseded.
+- The [connector placement trial](../hardware/integrated/README.md#connector-placement-trial)
+  puts USB-C in the **11 mm gap** at the smaller-connector I/O edge. Recessed
+  SD and modular jacks face that edge. The latched SD ends inside the outline.
+  Verify the hood, extractor pivot bores and lever sweep, mated plugs, SD
+  ejection and six SMT LED sight lines with the card
+  in the cage, including the 12.8 mm height limit.
+- The user estimates roughly **100 ms minimum from system power-good to PON**,
+  model-dependent, with no measured bound to first auto-boot access. Local
+  rails may qualify earlier on the HP supply ramp. Measure the full FPGA and
+  MCU/SD startup paths; 340,604 payload bytes in x4 at 2 MHz take
+  about 341 ms to transfer alone, so configuration speed must be reviewed.
+
+The complete Usage-labelled pin maps now expose **26 MCU spare/conditional
+pins**. SWD-only debug, HSWAPEN low, SUSPEND grounded, shared 50 MHz clock,
+single `HP21xx_IO_FPGA.cfg`, fitted AUX1/P67↔PB8 and AUX2/P74↔PB9 remain.
+PA4/PA5 are uncommitted; no X/Y display hardware is required. The prototype
+is the mechanical reference, with 1.6 mm wire-wrap pads / 0.8 mm drills.
+Ethernet uses Würth 615008150021, external H1102NLT magnetics and board LEDs,
+subject to cutout fit and Cat 3 channel review. HRO USB-C/C165948 remains JLCPCB SMT assembly.
+The BOM and purchasing view remove obsolete parts and identify unresolved
+header selections explicitly. Stock counts are not tracked.
 
 Use **[section 5: Open issues](INTEGRATED_BOARD_DESIGN.md#5-open-issues)** for
 the consolidated hardware/software review list. Supporting

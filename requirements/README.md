@@ -3,20 +3,34 @@
 Initial requirements baseline: 2026-10-16.
 
 For the **integrated PCB**, read the [design review](INTEGRATED_BOARD_DESIGN.md),
-revision **0.7, 2026-11-05**. It defines the current component selections and
-pin allocation, four A3 schematic sheets, split supplies/reset, Ethernet,
+revision **0.11, 2026-11-25**. It defines the current component selections and
+pin allocation, four A3 schematic sheets, shared HP power/PG reset, Ethernet,
 USB-C/SD, RS-232 pendant, SWD-only MCU debug, FPGA JTAG and expansion area.
 All 100 STM32 and 144 FPGA package pins have a high-level **Usage** category.
-With active FSMC and fitted AUX1/AUX2, the MCU has **20 available plus five
+With active FSMC and fitted AUX1/AUX2, the MCU has **21 available plus five
 conditional expansion GPIOs**, including PA4/PA5 for analog or digital use.
 The board uses one shared 50 MHz oscillator/fan-out, selected buck support
-parts, 2.54 mm programming headers and a right-angle 4P4C pendant jack.
+parts, right-angle keyed IDC14/IDC20 programming headers (exact parts TBD)
+and two Würth 615008150021 tab-up 8P8C jacks. HP powers one shared +3V3 buck and a
++1V2_FPGA buck; their open-drain PG outputs qualify separate FPGA/MCU reset
+branches without waiting for PON. USB VBUS is sense-only; USB/DFU require HP
+power. The old standalone MCU/SD USB recovery domain is removed.
 Wire-wrap pads/drills match the prototype: **1.6 mm / 0.8 mm**. HSWAPEN and
 SUSPEND are grounded. Card pitch is **5/8 inch (15.875 mm)**; the 1.6 mm PCB
 and adjacent-card solder-side leads leave **12.8 mm maximum component height**.
-Low-profile through-hole 4P4C and integrated-magnetics RJ45 jacks may be
+Recessed tab-up through-hole 8P8C jacks with external magnetics may be
 hand-soldered after JLCPCB assembly. The pendant shall support dynamic
 selection of an application and its matching FPGA gateware from SD.
+USB-C opens in the **11 mm shoulder gap** at the smaller-connector I/O edge.
+The SD and modular jacks are recessed and face that edge. The latched SD card
+fits inside the PCB perimeter. The
+[connector placement trial](../hardware/integrated/README.md#connector-placement-trial)
+shows the extractor and socket envelopes, plug and card travel, and six SMT
+status LEDs, including **two** power indicators.
+Startup must be measured against host auto-boot; the reported roughly 100 ms
+system-power-good-to-PON interval is model-dependent. The connector placement
+is captured. The shared TLV62585 supplies and reset circuits are captured. The
+Würth jack cutouts and final positions remain to be laid out.
 
 The loader and application share **`/HP21xx_IO_FPGA.cfg`**. Application settings
 are in the section selected by `name`, e.g. `[hp13210]`. Remaining decisions
@@ -44,7 +58,7 @@ simple LED blink design on the FPGA.
 | Source | Purpose |
 | --- | --- |
 | [Integrated-board design review](INTEGRATED_BOARD_DESIGN.md) | Current new-PCB architecture, reset and pin allocations, boot/recovery plan, and open design decisions. |
-| [Integrated-board power/parts review](INTEGRATED_BOARD_POWER.md) | Pull-up/regulator calculations, split MCU power, selected regulator support parts, supply calculations and component data sheets. |
+| [Integrated-board power/parts review](INTEGRATED_BOARD_POWER.md) | Shared HP power budget (1.71 A at 3.3 V), two PG bucks, reset qualification, regulator support and component data sheets. |
 | [Integrated-board component list](INTEGRATED_BOARD_BOM.csv) | Selected components and LCSC codes; not yet an assembly BOM with designators. |
 | [STM32 complete package-pin inventory](INTEGRATED_BOARD_STM32_PINS.csv) | Current allocation and Usage categories for all 100 pads, including RMII, DAC and spare/conditional GPIO. |
 | [FPGA complete package-pin inventory](INTEGRATED_BOARD_FPGA_PINS.csv) | All 144 pads, supplies/configuration pins, Usage categories and expansion availability. |

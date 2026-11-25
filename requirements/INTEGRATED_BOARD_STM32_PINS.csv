@@ -9,31 +9,31 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 8,PC14,UNCOMMITTED,Spare GPIO,I/O,Conditional,Conditional,"LSE crystal pin; GPIO only if RTC crystal unused, restricted drive"
 9,PC15,UNCOMMITTED,Spare GPIO,I/O,Conditional,Conditional,"LSE crystal pin; GPIO only if RTC crystal unused, restricted drive"
 10,VSS,POWER,Ground,Power,Required support,No,Connect every VSS pin
-11,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+11,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
 12,PH0,CLOCK,HSE_OSC_IN,Analog I,Required clock,No,8MHz crystal
 13,PH1,CLOCK,HSE_OSC_OUT,Analog O,Required clock,No,8MHz crystal
-14,NRST,RESET,MCU reset button and power-aware PON reset branch,I,Required support,No,Not expansion I/O
+14,NRST,RESET,MCU button/SWD and isolated rail-qualified reset,I,Required support,No,Common PG qualification; local MCU reset must not affect FPGA PROGRAM_B
 15,PC0,FPGA-JTAG,FPGA_TCK,O,Allocated,No,JTAG idle/DEV: input without pulls
-16,PC1,ETHERNET,ETH_MDC,O,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
+16,PC1,ETHERNET,ETH_MDC,O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 17,PC2,FPGA-JTAG,FPGA_TDI,O,Allocated,No,JTAG idle/DEV: input without pulls
 18,PC3,FPGA-JTAG,FPGA_TDO,I,Allocated,No,JTAG idle/DEV: input without pulls
-19,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+19,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
 20,VSSA,POWER,Analog ground,Power,Required support,No,Not expansion I/O
 21,VREF+,POWER,Analog reference; filtered MCU analog rail,Power,Required support,No,Not expansion I/O
-22,VDDA,POWER,Analog supply; filtered +3V3_MCU,Power,Required support,No,Not expansion I/O
-23,PA0,POWER-SENSE,HP_POWER_PRESENT_N,I,Allocated,No,"NPN detector, active low; also hardware HP_ABSENT for reset logic"
-24,PA1,ETHERNET,ETH_RMII_REF_CLK,I,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
-25,PA2,ETHERNET,ETH_MDIO,I/O,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
+22,VDDA,POWER,Analog supply; filtered +3V3,Power,Required support,No,Not expansion I/O
+23,PA0,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,Former HP detector removed; HP-only shared supply; expose expansion access
+24,PA1,ETHERNET,ETH_RMII_REF_CLK,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
+25,PA2,ETHERNET,ETH_MDIO,I/O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 26,PA3,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — ADC1_IN3, ADC2_IN3, ADC3_IN3, TIM2_CH4"
 27,VSS,POWER,Ground,Power,Required support,No,Connect every VSS pin
-28,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+28,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
 29,PA4,UNCOMMITTED,Uncommitted GPIO / DAC_OUT1,I/O / Analog O,Available,Yes,General expansion pin; optional native 12-bit DAC channel 1; no dedicated analog application
 30,PA5,UNCOMMITTED,Uncommitted GPIO / DAC_OUT2,I/O / Analog O,Available,Yes,General expansion pin; optional native 12-bit DAC channel 2; no dedicated analog application
 31,PA6,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — ADC1_IN6, ADC2_IN6, SPI1_MISO, TIM13_CH1"
-32,PA7,ETHERNET,ETH_RMII_CRS_DV,I,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
-33,PC4,ETHERNET,ETH_RMII_RXD0,I,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
-34,PC5,ETHERNET,ETH_RMII_RXD1,I,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
-35,PB0,POWER-SENSE,USB_VBUS_PRESENT,I,Allocated,No,Active high; 1.8k from VBUS and 3.3k to GND; FT digital input; no pulls or ADC/analog use
+32,PA7,ETHERNET,ETH_RMII_CRS_DV,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
+33,PC4,ETHERNET,ETH_RMII_RXD0,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
+34,PC5,ETHERNET,ETH_RMII_RXD1,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
+35,PB0,POWER-SENSE,USB_VBUS_PRESENT_N,I,Allocated,No,Active-low NPN detector; VBUS via 47k to base; 100k base-to-GND; emitter GND; 10k collector pull-up to shared +3V3; no USB power feed
 36,PB1,SD-CARD,SD_WRITE_PROTECT,I,Allocated,No,SD holder WP pad11; high = locked or absent; low = writable
 37,PB2,BOOT/DEV,BOOT1 strap low,I,Required boot support,No,Not an ordinary spare while the boot strap is required
 38,PE7,FPGA-FSMC,FSMC_AD4,I/O,Allocated,Conditional,P95; complete transport must be released before expansion reuse
@@ -46,11 +46,11 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 45,PE14,FPGA-FSMC,FSMC_AD11,I/O,Allocated,Conditional,P84; complete transport must be released before expansion reuse
 46,PE15,FPGA-FSMC,FSMC_AD12,I/O,Allocated,Conditional,P83; complete transport must be released before expansion reuse
 47,PB10,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — I2C2_SCL, SPI2_SCK, TIM2_CH3, USART3_TX"
-48,PB11,ETHERNET,ETH_RMII_TX_EN,O,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
+48,PB11,ETHERNET,ETH_RMII_TX_EN,O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 49,VCAP_1,POWER,Internal regulator output; local capacitor only,Power,Required support,No,Not expansion I/O
-50,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
-51,PB12,ETHERNET,ETH_RMII_TXD0,O,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
-52,PB13,ETHERNET,ETH_RMII_TXD1,O,Allocated,No,AF11; HP-powered PHY domain; release outputs on USB-only power
+50,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+51,PB12,ETHERNET,ETH_RMII_TXD0,O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
+52,PB13,ETHERNET,ETH_RMII_TXD1,O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 53,PB14,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,General expansion GPIO; timer/serial alternate functions available
 54,PB15,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,General expansion GPIO; timer/serial alternate functions available
 55,PD8,FPGA-FSMC,FSMC_AD13,I/O,Allocated,Conditional,P82; complete transport must be released before expansion reuse
@@ -66,14 +66,14 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 65,PC8,SD-CARD,SDIO_DAT0,I/O,Allocated,No,
 66,PC9,SD-CARD,SDIO_DAT1,I/O,Allocated,No,
 67,PA8,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — I2C3_SCL, TIM1_CH1, USART1_CK"
-68,PA9,SERIAL,USART1_TX,O,Allocated,No,RS-232 driver to 4P4C; do not use for VBUS sensing
+68,PA9,SERIAL,USART1_TX,O,Allocated,No,RS-232 driver to 8P8C; do not use for VBUS sensing
 69,PA10,SERIAL,USART1_RX,I,Allocated,No,RS-232 receiver through 3.3V interface
 70,PA11,USB,USB_FS_DM,I/O,Allocated,No,
 71,PA12,USB,USB_FS_DP,I/O,Allocated,No,
 72,PA13,SWD,SWDIO,I/O,Required debug,No,
 73,VCAP_2,POWER,Internal regulator output; local capacitor only,Power,Required support,No,Not expansion I/O
 74,VSS,POWER,Ground,Power,Required support,No,Connect every VSS pin
-75,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+75,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
 76,PA14,SWD,SWCLK,I,Required debug,No,
 77,PA15,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,SWD-only debug; configure as GPIO during startup; MCU JTAG and SWO/trace disabled
 78,PC10,SD-CARD,SDIO_DAT2,I/O,Allocated,No,
@@ -98,4 +98,4 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 97,PE0,UNCOMMITTED,Spare GPIO,I/O,Conditional,Conditional,Optional FSMC NBL0; do not enable it when using as spare GPIO — TIM4_ETR
 98,PE1,UNCOMMITTED,Spare GPIO,I/O,Conditional,Conditional,Optional FSMC NBL1; do not enable it when using as spare GPIO
 99,VSS,POWER,Ground,Power,Required support,No,Connect every VSS pin; LQFP100 pad99 is VSS
-100,VDD,POWER,+3V3_MCU; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
+100,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
