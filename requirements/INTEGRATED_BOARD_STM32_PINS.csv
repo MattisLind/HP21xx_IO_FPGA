@@ -2,7 +2,7 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 1,PE2,FPGA-JTAG,FPGA_TMS,O,Allocated,No,FPGA TMS; parallel trace disabled; idle/DEV input without pulls
 2,PE3,FPGA-STATUS,FPGA_DONE,I,Allocated,No,FPGA DONE input; FPGA-side pull-up; parallel trace disabled
 3,PE4,LED,MCU_LED_N,O,Allocated,No,Active-low MCU LED; parallel trace disabled
-4,PE5,ETHERNET,ETH_PHY_RESET_N,O (open drain),Allocated,No,HP-side pull-up; hardware power-on reset timing required; trace disabled
+4,PE5,ETHERNET,ETH_PHY_RESET_HOLD,O,Allocated,No,High asserts PHY reset; external pull-up holds reset until firmware drives low.
 5,PE6,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,General GPIO; alternate functions per ST table — TIM9_CH2
 6,VBAT,POWER,Backup supply; tie to MCU rail if no battery,Power,Required support,No,Not expansion I/O
 7,PC13,UNCOMMITTED,Spare GPIO,I/O,Conditional,Conditional,Backup-domain pin: drive/speed restrictions apply
@@ -27,8 +27,8 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 26,PA3,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — ADC1_IN3, ADC2_IN3, ADC3_IN3, TIM2_CH4"
 27,VSS,POWER,Ground,Power,Required support,No,Connect every VSS pin
 28,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
-29,PA4,UNCOMMITTED,Uncommitted GPIO / DAC_OUT1,I/O / Analog O,Available,Yes,General expansion pin; optional native 12-bit DAC channel 1; no dedicated analog application
-30,PA5,UNCOMMITTED,Uncommitted GPIO / DAC_OUT2,I/O / Analog O,Available,Yes,General expansion pin; optional native 12-bit DAC channel 2; no dedicated analog application
+29,PA4,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,
+30,PA5,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,
 31,PA6,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — ADC1_IN6, ADC2_IN6, SPI1_MISO, TIM13_CH1"
 32,PA7,ETHERNET,ETH_RMII_CRS_DV,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 33,PC4,ETHERNET,ETH_RMII_RXD0,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing

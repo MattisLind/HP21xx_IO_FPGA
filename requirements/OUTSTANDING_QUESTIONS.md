@@ -3,38 +3,32 @@
 ## Q-08: Integrated PCB design review
 
 The current design is [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md),
-revision **0.11, 2026-11-25**. The [initial four-sheet KiCad schematic](../hardware/integrated/README.md)
-predates this baseline; revise its power/reset, VBUS detector, headers and rail
-labels before layout. The current requirements are:
+revision **0.13, 2026-12-08**. See the [KiCad capture](../hardware/integrated/README.md).
 
-- HP-only power: shared **+3V3** and **+1V2_FPGA**, with open-drain regulator
-  PG outputs qualifying separate FPGA/MCU reset branches, independent of PON.
-  Confirm PG-capable regulator sourcing, combined 1.71 A/2 A headroom and reset
-  circuit/delay/brownout behavior. Remove the third buck, power OR and PON reset.
-- USB communications/DFU remain, requiring HP power. Use active-low PB0 NPN
-  VBUS sensing; remove the direct divider and free PA0 for expansion. Verify
-  no backpower with USB attached and HP off, including data/protection paths.
-- Prefer right-angle keyed IDC14/IDC20. Select exact parts after checking full
-  mated cable clearance; the vertical header selections are superseded.
-- The [connector placement trial](../hardware/integrated/README.md#connector-placement-trial)
-  puts USB-C in the **11 mm gap** at the smaller-connector I/O edge. Recessed
-  SD and modular jacks face that edge. The latched SD ends inside the outline.
-  Verify the hood, extractor pivot bores and lever sweep, mated plugs, SD
-  ejection and six SMT LED sight lines with the card
-  in the cage, including the 12.8 mm height limit.
+- HP-only power uses two TLV62585 regulators and a wired PGOOD node with
+  a 10 nF delay. Validate startup, brownout behavior and hot-load margins.
+- Verify active-low PB0 VBUS sensing and backpower behavior with USB attached
+  and HP off, including data and protection paths.
+- Check mated cage clearance for vertical TME ZL231-14PG and ZL231-20PG.
+
+- Verify the adjacent 16 mm hood with both cards installed, including RJ45
+  and 4P4C plug access, SD withdrawal, both IDC34 latch sweeps, ribbon bend,
+  extractor access and sight lines to the six LEDs behind the header.
+- Check pendant cord continuity against the MPSI host contact map, then
+  verify the protected supply budget with the actual pendant.
 - The user estimates roughly **100 ms minimum from system power-good to PON**,
   model-dependent, with no measured bound to first auto-boot access. Local
   rails may qualify earlier on the HP supply ramp. Measure the full FPGA and
-  MCU/SD startup paths; 340,604 payload bytes in x4 at 2 MHz take
-  about 341 ms to transfer alone, so configuration speed must be reviewed.
+  MCU/SD startup paths; 340,604 payload bytes in x4 at 20 MHz take
+  about 34 ms to transfer alone, so configuration speed must be reviewed.
 
 The complete Usage-labelled pin maps now expose **26 MCU spare/conditional
 pins**. SWD-only debug, HSWAPEN low, SUSPEND grounded, shared 50 MHz clock,
 single `HP21xx_IO_FPGA.cfg`, fitted AUX1/P67↔PB8 and AUX2/P74↔PB9 remain.
-PA4/PA5 are uncommitted; no X/Y display hardware is required. The prototype
+The prototype
 is the mechanical reference, with 1.6 mm wire-wrap pads / 0.8 mm drills.
-Ethernet uses Würth 615008150021, external H1102NLT magnetics and board LEDs,
-subject to cutout fit and Cat 3 channel review. HRO USB-C/C165948 remains JLCPCB SMT assembly.
+Ethernet uses Adam Tech MTJ-885X1 from TME, external H1102NLT magnetics and board LEDs,
+subject to installed plug clearance and channel validation. HRO USB-C/C165948 remains JLCPCB SMT assembly.
 The BOM and purchasing view remove obsolete parts and identify unresolved
 header selections explicitly. Stock counts are not tracked.
 

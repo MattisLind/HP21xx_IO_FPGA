@@ -1,20 +1,13 @@
 # Integrated-board BOM notes
 
-Revision 0.11, 2026-11-25. Companion to the
+Revision 0.13, 2026-12-08. Companion to the
 [design review](INTEGRATED_BOARD_DESIGN.md).
 
-The [functional CSV](INTEGRATED_BOARD_BOM.csv) is the editable master: 140
-lines describe the board's devices and support circuits. The
-[purchasing CSV](INTEGRATED_BOARD_PURCHASING_BOM.csv) groups identical parts
-and sums their quantities into 75 lines. Its `Functional_items` column links
-each total back to the master. There are 55 distinct LCSC identities and
-five TME ordering codes. PG regulator sourcing, right-angle debug headers and
-rail reset support remain unresolved ordering/circuit items. Circuit capture
-and BOM reconciliation remain incomplete. The draft [KiCad PCB and schematic](../hardware/integrated/README.md)
-include a connector placement trial. The schematic still contains the earlier
-three-buck PON-reset circuit. See the [per-item capture coverage](../hardware/integrated/bom_capture_coverage.csv)
-for retained, changed, new and obsolete captured items. Counts are not proof
-that the old circuit implements the new requirements.
+The [functional BOM](INTEGRATED_BOARD_BOM.csv) is the editable master.
+The [purchasing CSV](INTEGRATED_BOARD_PURCHASING_BOM.csv) sums identical
+parts and uses `Functional_items` to identify their source rows.
+The [capture coverage](../hardware/integrated/bom_capture_coverage.csv)
+records schematic references and open layout or circuit items.
 
 ## Reading the CSVs
 
@@ -68,9 +61,10 @@ This is a topology reference, not a claim that the saved netlist is the
 newest upstream revision. Its driver-input pull-ups still connect to +5 V;
 the BOM explicitly uses the corrected **+3V3** connection. The module's
 LDOs and DIP carrier connectors are omitted because the integrated board
-supplies those rails centrally. Driver 220 Ω bias resistors are proposed in
-1206 / 0.25 W rather than the source's 0402 package, because the estimated
-inactive dissipation is about 90 mW per channel.
+supplies those rails centrally. Use Basic **C17557** for the receiver and driver 220 Ω positions. The 0805
+part is rated 125 mW at 70 °C. Driver dissipation is about 90 mW per channel
+at nominal supply. The wire-wrap prototype validates the topology and values.
+The assembled PCB still needs a thermal check.
 
 The HP circuits use 67 MMBT2369A-family transistors; a separate proposed
 USB VBUS detector and the 1.2 V power LED sensing transistor reuse that part,
@@ -95,9 +89,11 @@ connector is supplied and soldered by **JLCPCB** in SMT assembly, including
 its specified retention footprint. SMT components use **JLCPCB** where matched. The custom PCB and
 its HP edge fingers are fabrication items, not a purchased card-edge socket.
 
-- Ethernet and pendant use **Würth 615008150021**, 8P8C tab-up mid-mount THT.
-  Both need recessed cutouts. Validate Ethernet with the Cat 3 jack and use a
-  dedicated labelled 8P8C pendant cable. [Würth drawing](https://www.we-online.com/components/products/datasheet/615008150021.pdf).
+- Ethernet uses Adam Tech MTJ-885X1 from TME. Verify plug access and 100BASE-TX performance.
+- Fit one Molex 95501-2441 4P4C pendant jack from TME. Adam Tech MTJ-445X1
+  is an alternate with its own land pattern. [Molex at TME](https://www.tme.eu/en/details/mx-95501-2441/rj-connectors/molex/95501-2441/) · [Adam Tech at TME](https://www.tme.com/us/en-us/details/mtj-445x1/rj-connectors/adam-tech/).
+- The external ribbon header is keyed 2×17 right-angle with retaining and
+  ejector latches. Select the exact order code with its mating ribbon socket.
 - External Ethernet magnetics: **Pulse H1102NLT, C18584**, JLCPCB Extended.
   Pulse lists LAN8720A among compatible PHYs. The 12.7 × 7.1 mm catalog body
   does not describe the full lead span; use the manufacturer footprint.
@@ -145,18 +141,16 @@ unresolved counts. B001–B010 cover the two TLV62585 rails. B145–B150
 cover wired PGOOD and the independent reset branches. B151 buffers the
 P61/IO3 activity LED. Validate startup and the shared rail under load.
 
-The expansion requirement includes 25 FPGA/shared nets, 26 MCU spare nets,
+The expansion requirement includes 31 FPGA/shared nets, 26 MCU spare nets,
 six spare RS-232 logic nodes, six RS-232 line nodes, grounds and supply access.
 Do not count AUX1/AUX2 twice. The top connector allocation and proper
 wire-wrap post fit/height are layout decisions; the prototype's 5,379 pad
 count is not a requirement to buy 5,379 posts.
 
-The PHY reset proposal uses **TPS3808G33DBVR/C43698** with **100 kΩ from
-CT to VDD**, selecting 300 ms typical / 180 ms minimum delay. Leaving CT
-open gives only 12 ms minimum and does not meet the PHY's 25 ms requirement.
-Keep this separate from the early FPGA/MCU rail qualifier; do not copy
-its long delay into those branches. This is a support-circuit proposal;
-verify supply ramp, external clock, straps and MCU reset interaction.
+Ethernet nRST is held low until PE5 releases it after the PHY supply and clock
+delay. The two main resets use the regulator PGOOD node with 10 nF and
+independent open-drain sinks. Programming headers are vertical TME
+**ZL231-14PG** and **ZL231-20PG**.
 
 Reconcile every line with schematic references; validate resistor dissipation,
 capacitor bias/ESR, crystal startup, isolation/ESD topology and partial-power

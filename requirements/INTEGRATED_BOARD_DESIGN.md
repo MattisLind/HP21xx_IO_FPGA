@@ -1,19 +1,17 @@
 # Integrated HP 21xx I/O platform: design review
 
-Revision **0.11 — 2026-11-25 — TLV62585 power, quad-SPI startup and tab-up jacks**.
+Revision **0.13 — 2026-12-08 — shared 4P4C pendant interface and latched 34-pin I/O**.
 
 This document defines the current design of the integrated HP 21xx I/O board.
 The first application is HP 13210/7900 disk emulation; the platform supports
 other peripheral functions through a compatible STM32 application/FPGA image
-selected on SD. Reconcile the initial schematic with this revision before PCB layout.
+selected on SD. Use this revision for schematic and layout review.
 
 An [initial four-sheet KiCad capture](../hardware/integrated/HP21xx_IO.kicad_pro)
 and [PDF preview](../hardware/integrated/HP21xx_IO.pdf) are available.
 The schematic captures the shared rails, two independent reset outputs, x4 flash
-and both 8P8C jacks. The PCB figure records the earlier connector fit trial;
-the new mid-mount jacks need cutouts before layout release. Their old
-access lane positions run through the 48-way finger row. The schematic uses
-a new project-local Würth footprint with a trial notch guide.
+and the connector placement trial. The pendant now uses a four-contact jack;
+the external I/O connection is a latched 34-pin ribbon header.
 [Capture notes](../hardware/integrated/README.md).
 
 Component choices, pin assignments and configuration structure below are the
@@ -29,8 +27,7 @@ The [power calculation](INTEGRATED_BOARD_POWER.md),
 The BOM includes selected devices, proposed support parts and explicit unresolved
 items. It is a design/procurement baseline, not a schematic-derived assembly
 release. Through-hole components are sourced from **TME**; surface-mount parts
-use **JLCPCB/LCSC** where matched. **HRO TYPE-C-31-M-12/C165948** is
-supplied and soldered by JLCPCB in SMT assembly, as explicitly selected. All installed components must
+use **JLCPCB/LCSC** where matched. All installed components must
 remain within the **12.8 mm** envelope.
 
 The [HP bus workbook](HP%2021xx%20IO%20bus.xlsx) and
@@ -64,22 +61,22 @@ HP 13210/7900 disk emulation is the first application, not the hardware's scope.
 | --- | --- |
 | Construction | One purpose-designed PCB replacing the wire-wrapped carrier-board assembly. |
 | FPGA | **XC6SLX9-2TQG144C, LCSC C27408**, ISE target `xc6slx9-2-tqg144`. |
-| FPGA clock and indication | Shared 50 MHz source, buffered to P56. **P61 flash IO3 drives the activity LED through a buffer; P143 is spare**. |
+| FPGA clock and indication | Shared 50 MHz source, buffered to P56. **P61 flash IO3 drives the activity LED through a buffer; P143 is uncommitted GPIO**. |
 | Processor | **STM32F407VGT6, LCSC C12345**, LQFP100/**1 MiB** flash. |
 | Storage | Full-size SD, four-bit SDIO; **PC7 card present**, **PB1 write protect**. |
-| USB | **HRO TYPE-C-31-M-12/C165948**, supplied and soldered by JLCPCB, with **USBLC6-2SC6, C21713975** protection, for USB communications and factory-ROM DFU. VBUS detection required, away from PA9. |
-| Pendant | **8P8C tab-up**, exactly four conductors: +5 V, GND, RS-232 TX and RX. MCU **PA9/PA10 USART1** also supports debugging. |
+| USB | **HRO TYPE-C-31-M-12/C165948**, supplied and soldered by JLCPCB, with **USBLC6-2SC6, C21713975** protection, for USB communications and factory-ROM DFU. VBUS detection required. |
+| Pendant | **4P4C**, TME-sourced **Molex 95501-2441** or **Adam Tech MTJ-445X1**. Reuse the `stm32pendant` interface and MPSI host contact assignment. MCU **PA9/PA10 USART1** also supports debugging. |
 | HP electrical interface | Reuse the receiver/driver circuits from [HP21xxReceiverDriver][receiver-repo], incorporating its corrected 3.3 V driver-input bias. |
-| Startup/reset | Both regulator POWER GOOD outputs qualify FPGA PROGRAM_B and MCU NRST through separate reset branches. HP PON remains a received bus signal on P119; it does not delay configuration or reset the MCU. |
+| Startup/reset | Both regulator POWER GOOD outputs qualify FPGA PROGRAM_B and MCU NRST through separate reset branches. A button should reset the MCU branch. |
 | FPGA management | STM32 PC0/PE2/PC2/PC3 connect to FPGA TCK/TMS/TDI/TDO; PE3 reads DONE. A local 14-pin FPGA JTAG connector supports an external dongle. |
 | DEV mode | A jumper indicates external FPGA development: the STM32 loader must perform **no FPGA JTAG activity at all**. Applications must honor the same ownership state. |
 | Boot platform | Pendant supports dynamic application/gateware selection from SD. Resident STM32 SD loader validates the selected pair, avoids rewriting matching images, and supports checking/updating the FPGA image against the selected profile. |
 | Recovery/debug | BOOT0 selection, STM32 reset button and **SWD-only MCU debug** on PA13/PA14. Disable MCU JTAG and SWO/parallel trace; PA15/PB3/PB4 are expansion GPIO. Factory ROM DFU installs/recovers the resident SD loader. |
-| Expansion | Top connector/wire-wrap exposes spare FPGA and STM32 GPIO, PA4/PA5 general expansion pins, and FSMC nets for reuse after full MCU release. FPGA P66/P62 remain included. |
-| Ethernet | STM32 RMII → LAN8720A → Pulse H1102NLT external magnetics → Würth 615008150021 tab-up 8P8C. Validate 100BASE-TX with the Cat 3 jack. |
+| Expansion | Expose unused FPGA and STM32 GPIO and reusable FSMC at wire-wrap posts. Route a selected subset to a **34-pin keyed ribbon header with retaining/ejector latches**, replacing the 48-contact I/O edge connection. Use buffered outputs on shared configuration nets and conditional inputs on M0/M1. FPGA TAP pins remain dedicated. |
+| Ethernet | STM32 RMII → LAN8720A → Pulse H1102NLT external magnetics → Adam Tech MTJ-885X1 8P8C from TME. |
 | Mechanical height | **5/8 inch (15.875 mm ≈ 15.9 mm) card pitch**, **1.6 mm PCB**; allow **at most 12.8 mm above the component-side PCB surface**, accounting for the adjacent card's solder-side leads. |
 | Power | HP supplies all board power: one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP terminations; +28 V unused. |
-| Access and indication | Prefer right-angle keyed IDC14/IDC20 programming headers. USB-C opens flush in the 11 mm shoulder gap. Recess SD, RJ45 and 8P8C toward the I/O end. A latched SD card must fit entirely inside the PCB perimeter. Six edge-visible SMT LEDs cover FPGA, STM32, two power rails and two Ethernet states. |
+| Access and indication | From one extractor to the other: **RJ45 → 4P4C → SD → latched 34-pin header → USB-C**. USB-C remains beside the right extractor, nearest the opposite extractor. Set six SMT status LEDs back behind the 34-pin header with visible sight lines. Retain vertical keyed IDC14/IDC20 programming headers from TME. A seated SD card must fit inside the PCB perimeter. |
 | Schematic organization | Four **A3** sheets: FPGA; STM32 and its peripherals; HP connector/receivers/drivers; top connector/expansion/wire-wrap. |
 
 ## 2. High-level architecture
@@ -95,18 +92,18 @@ flowchart LR
     USB[USB-C\nUSB FS device and ROM DFU] <--> MCU
     MCU <-- RMII --> PHY[10/100 PHY\nLAN8720A]
     PHY <--> MAG[H1102NLT external magnetics]
-    MAG <--> NET[615008150021 tab-up 8P8C\nseparate link/activity and speed LEDs]
+    MAG <--> NET[MTJ-885X1 8P8C\nseparate link/activity and speed LEDs]
     CLK[Shared 50 MHz oscillator\nand CDCLVC1104 fan-out] --> FPGA
     CLK --> PHY
     CLK -- RMII reference --> MCU
     MCU <--> RS[UART level isolation\nand ±12 V RS-232 transceiver]
-    RS <--> RJ[8P8C tab-up pendant\nRS-232 and protected +5 V]
+    RS <--> RJ[4P4C pendant\nRS-232 and protected +5 V]
     MCU -. JTAG control .-> FPGA
     FPGA -. TDO and DONE .-> MCU
     EXT[External JTAG dongle] -. shared JTAG control .-> FPGA
     FPGA -. TDO .-> EXT
     DEV[DEV jumper\nMCU JTAG inhibit] --> MCU
-    FPGA <--> EXP[Top connector and wire-wrap area\nFPGA/MCU spare I/O and reusable FSMC nets]
+    FPGA <--> EXP[Latched 34-pin ribbon header and wire-wrap area\nSelected external I/O and available internal nets]
     MCU <--> EXP
 ```
 
@@ -127,9 +124,9 @@ as RUN, BIOS/BIOI/BIOO and SFSB require explicit profile support.
 | Sheet | Contents and circuit ownership |
 | --- | --- |
 | **1. FPGA** | XC6SLX9-2TQG144C, shared 50 MHz oscillator/fan-out, SPI configuration flash, buffered P61 activity LED, mode/HSWAPEN/SUSPEND straps, INIT_B/DONE access, FPGA JTAG connector and both shared supply regulators/PG qualification and FPGA decoupling. FPGA ends of HP/FSMC/expansion nets are here. |
-| **2. STM32** | STM32F407VGT6, independent 8 MHz crystal, USB-C/protection, full-size SD with PC7 CD and PB1 WP, RS-232/8P8C, Ethernet PHY/RJ45-magnetics and reference-clock receiver, MCU LED, SWD/BOOT0/DEV/reset and VBUS sensing. Shared +3V3 enters from sheet 1; MCU JTAG/FSMC ends and the isolated MCU reset output are here. |
+| **2. STM32** | STM32F407VGT6, independent 8 MHz crystal, USB-C/protection, full-size SD with PC7 CD and PB1 WP, RS-232/4P4C, Ethernet PHY/RJ45-magnetics and reference-clock receiver, MCU LED, SWD/BOOT0/DEV/reset and VBUS sensing. Shared +3V3 enters from sheet 1; MCU JTAG/FSMC ends and the isolated MCU reset output are here. |
 | **3. HP interface** | HP edge connector, all 43 receivers and 24 drivers, their bias/termination networks, HP rail entry and the PON protocol receiver. |
-| **4. Expansion** | Top connector, uncommitted FPGA pins including P66/P62, uncommitted STM32 GPIO including PA4/PA5, spare RS-232 channels, reusable FSMC nets, optional link/driver provisions, and small wire-wrap area with labelled supply/ground access. |
+| **4. Expansion** | Top connector, uncommitted FPGA pins, spare RS-232 channels, reusable FSMC nets, optional link/driver provisions, and small wire-wrap area with labelled supply/ground access. |
 
 Keep SD, USB, RS-232 and their support on the STM32 sheet, as requested;
 do not split them into separate functional sheets. Power/reset circuitry is
@@ -158,9 +155,9 @@ The MCU-to-FPGA JTAG, FSMC and DONE links belong in the device sections.
 | Ethernet LAN | RJ45 10/100BASE-TX, transformer isolated; no PoE | Network access for supported applications; 3.3.8 |
 | USB host computer | USB-C, USB 2.0 full-speed device and VBUS sense | Communications and MCU DFU while HP-powered; 3.3.1/3.3.3 |
 | Removable full-size SD card | SD socket with mechanical present/write-protect switches | Platform profiles, images and application data; 3.3.4 |
-| External control/debug pendant | Four-conductor 8P8C tab-up: +5 V, GND, RS-232 TX/RX | UI/buttons and serial debugging; 3.3.5 |
-| Experimental circuitry / external peripheral | Top connector and wire-wrap posts for available FPGA/MCU signals, labelled supply/ground | Application-specific extension; 3.2.4/3.2.6/3.3.9 |
-| External service/programming tools | Right-angle keyed 14-pin 2.54 mm FPGA and 20-pin 2.54 mm ST-LINK/SWD headers, subject to mated clearance | External maintenance access; 3.2.3.2 and 3.4 |
+| External control/debug pendant | 4P4C: protected +5 V, GND, RS-232 TX/RX, compatible with `stm32pendant` | UI/buttons and serial debugging; 3.3.5 |
+| Experimental circuitry / external peripheral | Latched 34-pin ribbon header for selected external signals; wire-wrap posts for available FPGA/MCU signals and labelled supply/ground | Application-specific extension; 3.2.4/3.2.6/3.3.9 |
+| External service/programming tools | Vertical keyed 14-pin 2.54 mm FPGA and 20-pin 2.54 mm ST-LINK/SWD headers, subject to mated clearance | External maintenance access; 3.2.3.2 and 3.4 |
 
 HP machine capacity is reported as **4.85 V / 50 A** and **−2 V / 15 A**.
 The board may also use ±12 V for RS-232 and future analog conditioning;
@@ -181,7 +178,7 @@ The [configuration guide][ug380], [electrical data sheet][ds162] and installed
 
 #### 3.2.1 Power / regulators
 
-Use **two buck stages from HP 4.85 V**. All 3.3 V devices share **+3V3**:
+Use **two buck stages from HP 4.85 V nominal, or 4.5 V on the HP 2116**. All 3.3 V devices share **+3V3**:
 FPGA VCCAUX/VCCO, HP receiver/driver logic bias, flash, clock, STM32, SD and
 Ethernet. The second rail, **+1V2_FPGA**, supplies FPGA VCCINT only. Local
 filtering and decoupling remain necessary, including the MCU analog branch.
@@ -264,19 +261,21 @@ the **220 Ω receiver pull-ups**, **2 kΩ HP driver-input pull-ups**, or defined
 post-configuration FSMC/flash bias. Keep external bias where electrical loading
 or inactive-state requirements need it. [UG380, table 5-2 and initialization][ug380].
 
-Set **M1/P60 low and M0/P69 high** for Master SPI (`01`). Keep an external
+Use **R7, 10 kΩ to GND on M1/P60**, and **R6, 10 kΩ to +3V3 on M0/P69** for Master SPI (`01`). Keep an external
 flash-CS pull-up and define unused-pin behavior in every bitstream, including
 the programming bridge. Startup pull-ups must be included when checking
 expansion loads and powered-off pin ratings.
 
 ##### 3.2.3.1 SPI NOR flash
 
-Use **GD25Q64ESIGR / C2831359**, 2.7–3.6 V, 64 Mbit / 8 MiB,
+Use **GigaDevice GD25Q64ESIGR / LCSC C2831359**, 2.7–3.6 V,
+64 Mbit / 8 MiB,
 in 208 mil SOP-8. Set and verify the nonvolatile QE bit during provisioning
 (JEDEC **C8 40 17**). Use ISE BitGen `-g spi_buswidth:4` in the integrated-board
 build and program the image starting at address zero. Verify exact-part flash
 programming and cold boot with the 6Bh quad-output read.
-[GigaDevice data sheet][gd-flash] · [AMD configuration guide][ug380].
+[GigaDevice data sheet][gd-flash] · [AMD configuration guide][ug380] ·
+[LCSC listing](https://www.lcsc.com/product-detail/C2831359.html).
 
 | Function | FPGA pad | Flash pin / connection |
 | --- | --- | --- |
@@ -286,15 +285,43 @@ programming and cold boot with the 6Bh quad-output read.
 | MOSI/MISO0 | P64 | 5, DI/IO0 |
 | MISO2 / conditional expansion | **P62** | 3, WP#/IO2 |
 | MISO3 / buffered LED | **P61** | 7, HOLD#/IO3 |
-| Master SPI straps | P60 / P69 | M1 low / M0 high |
+| Master SPI straps | P60 / P69 | R7: M1 to GND, R6: M0 to +3V3, both 10 kΩ |
 | PROGRAM_B | P37 | Dedicated rail-qualified reset |
 | DONE | P71 | STM32 PE3 input and probe access |
 
-Fit 10 kΩ pull-ups to +3V3 on /CS, IO2 and IO3. Keep P62's expansion
-connection high impedance during configuration, flash programming and any
-later flash transaction. Allow user GPIO on P62 after DONE while flash /CS is
-inactive. Route the LED buffer input branch and P62 expansion stub short.
-Update the integrated-board bitstream and flash provisioner for this mapping.
+Fit 10 kΩ pull-ups to +3V3 on /CS, IO2 and IO3. Keep FPGA-to-flash
+traces short. Connect flash pins directly to the FPGA and take only short
+buffer-input taps. Place the SN74LVC244A and the existing P61 LED buffer close
+to the FPGA. Route expansion wiring from buffer outputs only. Keep CCLK
+point-to-point with a minimal buffer tap. Scope CCLK and data at bring-up.
+
+After DONE and completion of FPGA startup, **P61/IO3, P62/IO2, P64/IO0,
+P65/IO1 and P70/CCLK** can drive buffered output-only GPIO with the flash idle.
+**P39/INIT_B** is also available as a buffered output when configuration and
+SEU/readback features release it. Leave `Persist` disabled in images that
+reuse these pins. P61's expansion channel uses the output of its existing LED
+buffer. Keep **P38/CSO_B** driving high during GPIO use so the flash releases
+its data pins. Preserve its pull-up during reconfiguration.
+
+The octal buffer stays high impedance until **DONE and P59/CFG_GPIO_EN**
+are both high. P59 has a 4.7 kΩ pull-down and is held low by the programming
+bridge. Gateware must disable expansion before flash access and enable it
+only after establishing safe output levels. Disable the FPGA outputs on
+IO0–IO3 as required before any flash transaction. Keep external drivers off
+the buffered output posts.
+
+Use **P69/M0 and P60/M1 as inputs only** after configuration. The FPGA
+samples both levels when INIT_B rises. External
+drivers on those posts must be high impedance through power-up and every
+reconfiguration, including JPROGRAM or unexpected reset. Keep them
+disconnected where the external circuit cannot meet that condition. Retain
+the 10 kΩ straps and check their levels through startup before connecting any
+expansion load. [AMD configuration guide][ug380].
+
+Use SPI x4 with a **20 MHz actual CCLK target**. Start qualification with
+ISE `ConfigRate:22`, the nearby nominal setting, and measure the frequency
+and timing on hardware. Check the fastest oscillator corner against FPGA setup
+and the flash output delay and the slowest corner against HP auto-boot.
 [Existing prototype flash workflow](../toolchain/FLASH.md).
 
 ##### 3.2.3.2 JTAG to STM32 and local 14-pin connector
@@ -329,11 +356,15 @@ Cable** interface, with these electrical assignments:
 
 Check the user's dongle orientation, pin-1 marking and footprint numbering
 against the actual 2.54 mm cable. These signal assignments follow
-[DS593 figure 14][jtag-cable]. Use a **right-angle keyed IDC14 header**
-where mechanically feasible; select its exact TME ordering identity and
-manufacturer footprint after the fit check in 3.4. The previous vertical
-DS1013-14SSIBG/ZL231-14PG selection is superseded.
-Do not wire INIT_B/PROGRAM_B to the cable's alternate serial/SPI-mode positions.
+[DS593 figure 14][jtag-cable]. Use the vertical keyed **CONNFLY
+DS1013-14SSIBG / TME ZL231-14PG**. Verify key, pin 1 and installed plug height.
+
+**FPGA TCK, TMS, TDI and TDO are dedicated TAP pins**, even with the
+dongle disconnected. PROGRAM_B and DONE also remain dedicated. TDO drives scan data during TAP shifts. User logic can
+exchange data through the BSCAN primitive while the TAP is active. GPIO
+expansion uses the separate configuration and spare I/O pins. Keep HSWAPEN
+grounded to preserve pre-configuration I/O bias. The configuration pins
+used for AUX or HP functions follow their existing release constraints.
 
 **100–220 Ω series footprints** go in the three MCU output branches,
 not in a way that isolates the dongle from the FPGA. Bias the FPGA-side JTAG
@@ -406,7 +437,8 @@ revision inspected for this review is
 
 The exported netlist confirms **R49–R54 are 2 kΩ pull-ups to `PLUS3_3V_IN`**,
 supplied on driver-module J1 pin 1. The [upstream README][receiver-readme]
-notes that the updated circuit still needs hardware validation.
+records the design source. The user validated the driver and receiver circuits
+with these pull-ups on the wire-wrap prototype.
 
 Integrate the functions into the new board, adapting module power distribution
 to the central supplies. Repeated regulator/connector blocks need not be copied
@@ -421,8 +453,12 @@ Use **2 kΩ** for these driver-input pull-ups and verify loading and inactive
 levels in the completed circuit.
 The [power review](INTEGRATED_BOARD_POWER.md#4-direct-hp-loads-and-total-input-estimate)
 also identifies about **0.49 A direct +5 V driver base-bias current** with all
-24 drivers inactive. Those 220 Ω resistors can dissipate about 90 mW each;
-select appropriate packages/derating rather than copying every 0402 footprint.
+24 drivers inactive. Use **UNI-ROYAL 0805W8F2200T5E / C17557**, JLCPCB Basic, **220 Ω,
+±1%, 125 mW at 70 °C**, for both receiver pull-ups and driver base bias.
+The driver nominal loss is **90 mW** at 4.85 V with a 0.4 V clamp drop.
+At 5.0 V across the resistor and −1% resistance the bound is **115 mW**.
+Check actual voltage and local temperature, including resistor derating.
+[JLCPCB resistor](https://jlcpcb.com/partdetail/18245-0805W8F2200T5E/C17557).
 
 HP backplane signals are emitter-follower driven with pulls toward -2 V;
 neither the inactive low nor the active high is an ordinary push-pull 3.3 V
@@ -433,42 +469,25 @@ Provide **43 receiver channels and 24 driver channels**, including separate
 RUN receive/drive paths. Appendix A and the pin table give the allocation.
 
 The initial timing reference remains the user-reported 200 ns shortest HP
-pulse, ten cycles at 50 MHz. Validate actual thresholds, load, propagation and
-setup/hold on hardware. No generalized HP-model timing guarantee is claimed.
+pulse, ten cycles at 50 MHz. Validate propagation, setup/hold and dissipation on the integrated PCB.
 
 #### 3.2.6 Uncommitted pins and wire-wrap area
 
-**Agreed:** provide a small plated-through-hole prototyping area accepting
-proper wire-wrap posts, with a top connector and labelled access to uncommitted
-FPGA I/O, including **P59, P62, P66 and P143**. These are general-purpose
-expansion nets. Route the reusable FSMC pins above to the same area.
-
-Expose ground and labelled logic supplies with room for small drivers and
-receivers. Match the supplied prototype wire-wrap geometry: **2.54 mm nominal
-grid, 1.6 mm circular copper pads and 0.8 mm plated drills** on both copper
-layers. These values were read from the prototype's 5,379 isolated single-pad
-footprints. Confirm finished-hole fabrication tolerance against the actual
-wire-wrap posts; keep the specified nominal pad/drill geometry.
+Provide a small plated-through-hole prototyping area with proper wire-wrap
+posts. Use the prototype's **2.54 mm grid, 1.6 mm pads and 0.8 mm plated
+drills**. Label supplies and ground. Verify finished-hole tolerances.
 
 | Group | FPGA pins / access | Use |
 | --- | --- | --- |
-| Uncommitted GPIO | **P59, P66, P143** and conditional **P62** | P62 shares flash IO2 |
-| Fitted auxiliary interconnect | **P67 ↔ PB8 AUX1; P74 ↔ PB9 AUX2** | Application-defined function/direction; access requires both devices released |
-| Active FSMC | **19 pins in 3.2.4** | Reusable under the complete transport-release policy |
+| Uncommitted GPIO | P66, P143 | Direct GPIO |
+| Configuration reuse | P39, P61, P62, P64, P65, P70 | Buffered outputs after startup, see 3.2.3.1 |
+| Mode straps | P60, P69 | Conditional inputs, see 3.2.3.1 |
+| Fitted auxiliary interconnect | P67 ↔ PB8 and P74 ↔ PB9 | Access with both devices released |
+| Active FSMC | 19 pins in 3.2.4 | Reuse under the transport-release policy |
 
-Route access to **25 FPGA signal nets**, including reusable transport and
-AUX1/AUX2, plus supply/ground and the spare RS-232 channel nodes in 3.3.5.
-Route the **26 uncommitted/conditional STM32 pins** listed in 3.3.9, including
-PA4/PA5. AUX1/AUX2 are shared MCU/FPGA nets; their two ends are not independent
-expansion signals. Keep expansion stubs short and check FSMC loading.
-
-**Informative analog capability:** PA4 and PA5 are ordinary uncommitted
-expansion pins that also support the STM32's two native **12-bit DACs**.
-They can be used for analog or digital experiments, including an X/Y scope
-example. The board does not dedicate them to a DAC application or require
-X/Y buffers/connectors. Observe ST's voltage/load limits and add external
-conditioning in the expansion area as the experiment requires.
-[STM32 DAC/pin characteristics][stm32-ds].
+Expose every uncommitted STM32 GPIO in 3.3.9, subject to its package and
+startup restrictions. Route the available FPGA connections, supplies and
+RS-232 access as well. Count shared AUX1/AUX2 once.
 
 Area dimensions, numbered external/top-connector allocation and post part
 remain layout choices. The spare RS-232 line side reaches this external I/O
@@ -490,21 +509,24 @@ Tie both **open-drain** PG outputs into **RAILS_GOOD**. Fit one **10 kΩ
 pull-up to +3V3** and **10 nF to GND**. Either converter can pull the node
 low. The nominal RC time constant is **100 µs**. The node reaches 70% of
 +3V3 in approximately **120 µs** after release from 0 V. The DC PG sink
-demand is approximately **0.33 mA** versus the 1 mA rating, plus MR leakage.
+demand is approximately **0.33 mA** versus the 1 mA rating, plus Schmitt input leakage.
 
-RAILS_GOOD feeds the two **TPS3808G33** MR inputs. Each supervisor also
-monitors +3V3 at a nominal 3.07 V threshold and has **330 pF on CT**, for
-approximately **2.39 ms typical** additional release delay. Each output is
-open drain with a dedicated pull-up. PROGRAM_B and MCU_NRST are independent,
-so the MCU button, ST-LINK and internal NRST assertion leave the FPGA running.
-The Ethernet PHY has its own startup timing.
+A **SN74LVC1G14** Schmitt inverter converts the RC edge to an active-high
+reset drive. Two **2N7002** pull-downs produce separate open-drain
+PROGRAM_B and MCU_NRST. The MCU button and debugger can pull NRST low
+independently. Both reset branches use +3V3 pull-ups. The **100 µs** RC
+time constant is a nominal design value. Release depends on the gate's
+threshold and the rail ramp. The PHY has a separate MCU-controlled release.
 
-Measure reset release from both PG outputs, flash readiness, capacitor
-discharge and rapid cycling. TI specifies PG thresholds of approximately
-95% rising / 90% falling and high impedance with VIN at or below 1.4 V.
-Check this corner with retained charge and check the reset margins against
-the FPGA's core-voltage limits across tolerances.
-[TI buck PG][buck] · [TI reset supervisor](https://www.ti.com/lit/ds/symlink/tps3808.pdf).
+Measure PG rise and fall and reset timing during cold start, brownout and
+fast power cycles. The GD25Q64E specifies **1.8 ms from VCC reaching 2.7 V
+to device operation**. Verify that the first flash chip select meets this
+interval. The FPGA's internal POR can provide that interval on cold start
+with both rails ramping together. PG typically releases above 95% and
+asserts below 90%. It goes high impedance with VIN at or below 1.4 V,
+so include retained rail charge in the rapid-cycle tests.
+[GD25Q64E power-on timing](https://datasheet.lcsc.com/datasheet/pdf/a31f588afce107d61ae8a979f5ece625.pdf?productCode=C2831359#page=37) ·
+[Spartan-6 power-on timing][ds162] · [TI buck PG][buck].
 
 | Event | Required behavior |
 | --- | --- |
@@ -526,11 +548,10 @@ Capture HP +5 V, both rails, RAILS_GOOD, PROGRAM_B, INIT_B, DONE, NRST, PON,
 first HP boot access and backend-ready indication. Budget regulator ramp,
 qualification, FPGA initialization/SPI loading/startup and MCU loader/SD/media
 initialization; both paths must finish before the host needs the peripheral.
-For a **340,604-byte** reference payload, quad transfer alone takes about
-**341 ms at 2 MHz**. A 100 ms transfer would need at least **6.82 MHz**
-actual CCLK. Include the serial header, startup overhead, oscillator
-tolerance, loader and SD access in the measurement. Select ConfigRate after
-checking actual CCLK, flash timing and host startup.
+At **20 MHz actual CCLK** the reference **340,604-byte** payload takes
+**34.1 ms** of ideal quad data transfer. Include the serial header, FPGA
+startup, oscillator tolerance, MCU loader and SD access in the measured
+readiness budget.
 
 Normal boot of matching installed images must avoid reprogramming and unnecessary
 FPGA reloads. Image replacement or pendant profile changes are maintenance
@@ -593,7 +614,7 @@ Machine-readable allocation and detailed notes:
 | 36 | VCCAUX | POWER | +3V3 | Power | No |
 | 37 | PROGRAM_B | CONFIGURATION | Rail-qualified FPGA reset branch | I | No |
 | 38 | CSO_B | CONFIGURATION | Flash /CS pin1 | O | No |
-| 39 | INIT_B | CONFIGURATION | Configuration status, FPGA-rail pull-up and probe access | I / open-drain O | No |
+| 39 | INIT_B | CONFIGURATION | INIT_B status and conditional buffered output | I / O | Conditional |
 | 40 | IO_P40 | HP-BUS | HP SKF; HP contact 12 | O | No |
 | 41 | IO_P41 | HP-BUS | HP T3; HP contact 11 | I | No |
 | 42 | VCCO_2 | POWER | +3V3 | Power | No |
@@ -613,18 +634,18 @@ Machine-readable allocation and detailed notes:
 | 56 | IO_P56 | OTHER | Shared 50MHz reference from CDCLVC1104 Y0 | I | No |
 | 57 | IO_P57 | HP-BUS | HP IOB4 TX; HP contact 42 | O | No |
 | 58 | IO_P58 | HP-BUS | HP IOB12 TX; HP contact 57 | O | No |
-| 59 | IO_P59 | UNCOMMITTED | Uncommitted GPIO | I/O | Yes |
-| 60 | M1 | CONFIGURATION | Master SPI strap low | I | No |
-| 61 | IO_P61 | CONFIGURATION | Flash IO3 and buffered activity LED | I/O | No |
-| 62 | IO_P62 | CONFIGURATION | Flash IO2; GPIO when flash is idle after DONE | I/O | Conditional |
+| 59 | IO_P59 | FPGA-CONTROL | CFG_GPIO_EN for buffered expansion | O | No |
+| 60 | M1 | CONFIGURATION | M1 10 kΩ to GND; conditional GPIO input | I | Conditional |
+| 61 | IO_P61 | CONFIGURATION | Flash IO3; LED and conditional buffered output | I/O | Conditional |
+| 62 | IO_P62 | CONFIGURATION | Flash IO2 and conditional buffered output | I/O | Conditional |
 | 63 | VCCO_2 | POWER | +3V3 | Power | No |
-| 64 | MOSI | CONFIGURATION | Flash DI/IO0 pin5 | O | No |
-| 65 | DIN | CONFIGURATION | Flash DO/IO1 pin2 | I | No |
+| 64 | MOSI | CONFIGURATION | Flash IO0 and conditional buffered output | I/O | Conditional |
+| 65 | DIN | CONFIGURATION | Flash IO1 and conditional buffered output | I/O | Conditional |
 | 66 | IO_P66 | UNCOMMITTED | Uncommitted GPIO | I/O | Yes |
 | 67 | IO_P67 | FPGA-CONTROL | AUX1 ↔ STM32 PB8 | I/O | Conditional |
 | 68 | GND | POWER | GND | Power | No |
-| 69 | M0 | CONFIGURATION | Master SPI strap high | I | No |
-| 70 | CCLK | CONFIGURATION | Flash CLK pin6 | O | No |
+| 69 | M0 | CONFIGURATION | M0 10 kΩ to +3V3; conditional GPIO input | I | Conditional |
+| 70 | CCLK | CONFIGURATION | Flash CCLK and conditional buffered output | O | Conditional |
 | 71 | DONE | CONFIGURATION | STM32 PE3; FPGA-side pull-up | I/O | No |
 | 72 | CMPCS_B | CONFIGURATION | Reserved: leave NC or vendor-approved bias | Reserved | No |
 | 73 | SUSPEND | CONFIGURATION | Tie GND when unused | I | No |
@@ -713,13 +734,10 @@ and local decoupling from the [data sheet][stm32-ds] and [hardware guide][stm32-
 #### 3.3.1 Power — shared HP supply
 
 Supply STM32, SD and their support from the same **+3V3** regulator as FPGA
-I/O and Ethernet. There is no third buck, MCU_VIN node, USB power-OR or
-separate MCU power domain. HP supplies the complete board. Keep local MCU/SD
-decoupling and analog filtering; do not simply join two regulator outputs.
+I/O and Ethernet. HP supplies the complete board. Keep local MCU/SD
+decoupling and analog filtering.
 
-The previous USB-power rationale was **standalone MCU/SD bench recovery with
-HP power absent**. No other required use case is recorded. That facility is
-removed; USB communications, factory-ROM DFU, SD recovery and SWD remain
+USB communications, factory-ROM DFU, SD recovery and SWD remain
 available with HP power on, even if FPGA configuration is invalid. Do not
 introduce power from a debugger VREF connection. An off-machine recovery supply
 would need a separately designed service arrangement, outside this baseline.
@@ -751,6 +769,19 @@ crystal drive level, oscillator gain margin and startup over temperature;
 these support selections remain provisional. RTC crystal/battery support is
 open; no RTC requirement was agreed. [ST hardware guide][stm32-hw],
 [bootloader clock requirements][an2606].
+
+**Proposed bench programming input**
+
+For standalone programming, consider a vertical two-pin JST VH **B2P-VH**
+with a **VHR-2N** housing and matching contacts for 20 AWG wire. Feed the
+existing HP +4.85 V node and ground from a regulated, current-limited
+4.85 V supply. The two buck rails account for about **2.10 A** at the design
+load. A 3 A bench supply is a reasonable starting capacity for programming.
+Use a direct parallel connection only when the board is physically out of
+the HP. Simultaneous connection would require source isolation. This input
+supplies only the 4.85 V rail for programming. The HP −2 V and ±12 V rails
+are still absent, so it does not support full interface testing. Check
+mated height and clearance before selecting the connector position.
 
 #### 3.3.3 USB-C and USB protection
 
@@ -810,16 +841,11 @@ Use the four-bit SDIO transport.
 | Mechanical write-protect switch | **PB1/36** |
 | Supply/return | `+3V3` / GND |
 
-Use the **XUNPU SD-106M (JLCPCB C266603)**, a full-size push-push SMT socket
-with a 2.9 mm maximum installed height. JLCPCB lists it for Economic and
-Standard assembly. On 2026-11-24 the single-piece catalog price was about
-**US$0.55** before assembly charges. [JLCPCB part][sd-jlc],
-[XUNPU pricing in the JLCPCB catalog][sd-price].
-
-The manufacturer drawing shows pad 10 CD and pad 11 WP switching to ground.
-Fit 10 kΩ pull-ups to shared +3V3 and debounce in software. The local KiCad
-footprint includes both locating holes, grounded shell tabs, a pin 1 mark and
-a front copper keep-out at the write-protect mechanism. [Holder drawing][sd-holder].
+Use **SHOU HAN SD-CARD 11P (C7529393)**, the full-size push-pull SMT
+socket fitted to the [paper-tape emulator V2.x][papertape-sd]. Reuse its
+FP-100090 A/0 land pattern. Pad 10 remains CD to PC7 and pad 11 remains WP
+to PB1, with 10 kΩ pull-ups to +3V3. Verify shell continuity and switch common
+on the received socket. [LCSC part][sd-jlc].
 
 | Condition | PC7 card present | PB1 write-protect | Meaning |
 | --- | --- | --- | --- |
@@ -837,12 +863,40 @@ ESD and optional switched card power remain to be finalized. Start SDIO at
 
 #### 3.3.5 Debug and pendant serial port — RS-232
 
-Use **Würth 615008150021**, an unshielded **8P8C tab-up, mid-mount** jack.
-Use a dedicated, clearly marked 8P8C pendant cable carrying four signals.
-Keep the powered pendant connection distinct from the Ethernet port in
-labelling and cable management. Set the numbered pinout and match it at both
-ends before connecting power. Retain the proposed **TPS2553DBVR/C55266**
-current-limited +5 V switch. [Würth drawing][modular-jack].
+Use the reusable [stm32pendant][pendant-repo] interface. The local baseline is
+commit `fd9af2a814a7842c89b95f8a403d7bded5a9bce0`; the matching host wiring is
+documented in [mpsi_reimpl][mpsi-pendant], locally at commit
+`959205709fc8faf574d192f59e8e0d849a44fcc5`.
+
+Fit one **4P4C right-angle THT jack sourced from TME**: **Molex 95501-2441**,
+TME **MX-95501-2441**, is the placement baseline and matches MPSI. **Adam Tech
+MTJ-445X1**, TME **MTJ-445X1**, is the permitted alternative used by the pendant.
+Use each manufacturer's own numbered land pattern; the alternatives are not
+assumed footprint-compatible. The Molex nominal height is 11.50 mm and the
+Adam Tech body height is 11.70 mm; both still need the local hood/plug clearance
+check. [Molex drawing][pendant-molex-ds] · [Molex at TME][pendant-molex-tme] ·
+[Adam Tech at TME][pendant-adam-tme].
+
+Use the same host-to-pendant contact mapping as MPSI for the specified cord:
+
+| Board J1007 contact | Board signal | Pendant contact | Pendant signal |
+| --- | --- | --- | --- |
+| 1 | RS-232 RX input | 4 | RS-232 TX output |
+| 2 | GND | 3 | GND |
+| 3 | RS-232 TX output | 2 | RS-232 RX input |
+| 4 | Protected +5 V output | 1 | +5 V input |
+
+Contact numbers refer to the respective jack drawings. The cord maps **1↔4
+and 2↔3**; do not add another TX/RX swap. Continuity-check the actual cord and
+both jack samples before power, especially because the pendant's Adam Tech
+tail numbering is provisional. The word “straight” is insufficient to identify
+contact continuity. Mark the powered socket PENDANT/RS-232.
+
+Retain the proposed **TPS2553DBVR/C55266** current-limited +5 V switch.
+The pendant allocates **100 mA continuous provisionally**; measure its actual
+load and minimum supply at the end of the cable before selecting the limit.
+MPSI's approximately 0.27 A nominal limit is a reference, not an accepted
+limit for this board. The protected feed and UART isolation remain circuit work.
 
 The four cable conductors are **+5 V, GND, RS-232 TX and RS-232 RX**.
 Use **USART1 PA9/TX and PA10/RX**, through **TI SN75185DWR/C2671047**,
@@ -855,8 +909,8 @@ to disabled during startup/reset. USB/SWD recovery requires HP power.
 
 | Channel | SN75185 logic pin | RS-232 line pin | Destination |
 | --- | --- | --- | --- |
-| Pendant TX, driver 1 | DA1, pin 16 | DY1, pin 5 | PA9 path to 8P8C TX |
-| Pendant RX, receiver 1 | RY1, pin 19 | RA1, pin 2 | 8P8C RX to PA10 path |
+| Pendant TX, driver 1 | DA1, pin 16 | DY1, pin 5 | PA9 path to J1007 contact 3 |
+| Pendant RX, receiver 1 | RY1, pin 19 | RA1, pin 2 | J1007 contact 1 to PA10 path |
 | Expansion TX2 | DA2, pin 15 | DY2, pin 6 | Logic post to external/top I/O connector |
 | Expansion TX3 | DA3, pin 13 | DY3, pin 8 | Logic post to external/top I/O connector |
 | Expansion RX2 | RY2, pin 18 | RA2, pin 3 | External/top connector to 3.3 V logic post |
@@ -869,15 +923,15 @@ spare 5 V receiver outputs to **3.3 V** before the logic posts. Bias spare
 transmitter logic inputs to UART idle with 10 kΩ to `+3V3`; allow users to
 patch them from available MCU/FPGA GPIO. Define the buffer enables for rail
 startup and release. All RS-232 line-side signals also reach labelled posts
-and the **external/top HP I/O connector**, with final connector contacts to
+and the **34-pin external ribbon header**, with final connector contacts to
 allocate. Do not connect bipolar RS-232 levels to the HP backplane logic or
 raw 3.3 V GPIO. [Transceiver][serial-ds], [receiver buffer][serial-exp-buffer].
 
 Provide local bypassing at +5 V, +12 V and −12 V supply pins. Allow **50 mA
 on each ±12 V rail** for the three loaded drivers plus static current; verify
-actual loads/short-circuit dissipation and cable performance. The numbered
-8P8C pinout, cable wiring, baud rate and protected pendant +5 V limit remain
-in H10. The connector's contact rating does not define the pendant budget.
+actual loads/short-circuit dissipation and cable performance. Physical cable
+continuity, baud rate and protected pendant +5 V limit remain in H10.
+The connector's contact rating does not define the pendant budget.
 
 #### 3.3.6 BOOT0 mode and DEV mode
 
@@ -944,14 +998,13 @@ control wires plus MDC and MDIO. [STM32 Ethernet capability][stm32-product].
 | --- | --- | --- | --- |
 | RMII PHY | **Microchip LAN8720A-CP-TR**, 24-QFN 4 × 4 mm | JLCPCB **C45223**, Standard assembly | 10/100 RMII; shared external 50 MHz clock. |
 | External magnetics | **Pulse H1102NLT**, 16-pin SMT transformer/choke module | JLCPCB **C18584** | Separate 1:1 TX/RX isolation transformers and common-mode chokes; non-PoE; Pulse lists LAN8720A compatibility. Nominal height **5.969 mm**. |
-| Unshielded 8P8C | **Würth 615008150021**, tab-up mid-mount THT | Distributor | Recessed cutout. No LEDs or magnetics. Verify 100BASE-TX performance with this Cat 3 jack. |
+| Unshielded 8P8C | **Adam Tech MTJ-885X1**, right-angle THT | [TME][ethernet-tme] | Top-mounted, nominal 11.70 mm body height. External magnetics and LEDs. |
 | External indicators | Two board-mounted LEDs and separate current-limit resistors | JLCPCB; accepted **KT-0603R/C2286** and **470 Ω/C23179** | Link/activity and speed/status indication; wire LED polarity around PHY strap requirements. Initial red LEDs reduce distinct parts; brightness/current remain to validate. |
 | RMII reference clock | Shared source and CDCLVC1104 fan-out, 3.2.2 | **C5203552 / C485518** | Separate buffered PHY/MAC clock branches. |
 
-The selected Würth part is catalogued as **Cat 3**. Require channel and
-100BASE-TX qualification before releasing this Ethernet design. Lay out the
-jack with its mid-mount cutout per Würth and verify plug/latch access and
-clearance above and below the PCB. [Würth drawing][modular-jack].
+Mount the MTJ-885X1 on the top surface at the straight service edge. Verify
+numbered contact-to-tail continuity, plug release and cable access in the
+cage. [Adam Tech drawing][modular-jack].
 
 The expanded BOM separately enumerates magnetics, external LEDs, PHY bias,
 terminations, filtering, decoupling, hardware reset and protection candidates.
@@ -971,7 +1024,7 @@ completed schematic rather than treated as an already validated reference design
 | TX_EN | **PB11/48** | Output |
 | TXD0 | **PB12/51** | Output |
 | TXD1 | **PB13/52** | Output |
-| PHY reset, extra GPIO | **PE5/4** | Open-drain output |
+| PHY reset, extra GPIO | **PE5/4** | Output, low releases PHY reset |
 
 Use AF11 for the nine MAC/management pins. Keep parallel trace disabled on
 PE2–PE5. The LQFP100 pin map also accommodates all 19 FSMC wires, SDIO,
@@ -994,8 +1047,10 @@ verification, not a guaranteed PHY maximum. It is included in the **1.2134 A**
 FPGA/interface/clock/Ethernet subtotal; adding MCU/SD gives **1.7134 A** on the
 shared rail. Recheck MAC/DMA demand and combined transient headroom.
 
-Provide hardware PHY power-on reset timing, then allow PE5 to assert reset;
-meet the vendor's 25 ms supply-to-release and 100 µs reset-pulse requirements.
+Hold PHY nRST low with an NMOS whose gate is pulled high while PE5 is
+high impedance. After power and clock are valid, firmware drives PE5 low
+to release PHY nRST. Meet the 25 ms supply-to-release and 100 µs minimum
+reset-pulse requirements. Drive PE5 high to assert reset again.
 Set mode/address/regulator/clock straps deliberately, including **nINTSEL high
 for REF_CLK input mode**, and account for LED loads
 on strap pins. Fit MDIO bias and choose an MDC rate within the PHY limit.
@@ -1006,12 +1061,8 @@ reference circuits. Fit PHY-side terminations, bias/bypass capacitors and a
 separate cable common-mode termination network as required; these are no
 longer hidden inside a MagJack. There is **no RJ45 shield terminal**.
 Review the chassis/ESD reference, cable-side protection and isolation layout
-explicitly. Route short, controlled-impedance MDI pairs. The BOM proposes
-**TPS3808G33DBVR/C43698**, CT connected through **100 kΩ to VDD**, for
-hardware POR (300 ms typical, 180 ms minimum); PE5 can additionally assert
-the open-drain nRST net. This closes the support-part proposal without
-claiming electrical validation. MCU and PHY share +3V3; keep
-RMII/management outputs inactive until the PHY reset/clock requirements are met. Ethernet
+explicitly. Route short, controlled-impedance MDI pairs. Keep RMII and management outputs inactive until the PHY reset/clock
+requirements are met. Ethernet
 remains on the **STM32 schematic sheet**, preserving the four-sheet plan.
 
 #### 3.3.9 Complete STM32 package-pin inventory and spare access
@@ -1027,8 +1078,7 @@ FPGA-JTAG outputs become inputs in DEV. The
 
 With all **19 FSMC pins active** and **AUX1/AUX2 fitted**, there are
 **21 available GPIOs plus five conditional GPIOs**, totaling **26 uncommitted
-MCU pins**. PA4/PA5 belong to this pool and may serve analog or digital
-experiments. PA15/PB3/PB4 are available because debug is **SWD only**;
+MCU pins**. PA15/PB3/PB4 are available because debug is **SWD only**;
 configure them as GPIO early and keep JTAG/SWO/parallel trace disabled.
 
 The pool is PA0, PA3, PA4, PA5, PA6, PA8, PA15; PB3, PB4, PB5, PB6, PB10,
@@ -1039,15 +1089,14 @@ no LSE crystal on PC14/15) and PE0/PE1 (optional FSMC byte enables).
 remain accessible only with both connected devices released.
 
 Route labelled expansion access and observe reset/ROM boot states and
-per-pin voltage/load limits. Native DAC capability of PA4/PA5 is informative
-in 3.2.6; there is no dedicated X/Y hardware requirement.
+per-pin voltage/load limits.
 
 | Pad | Pin | Usage | Function / connection | Direction | Expansion |
 | --- | --- | --- | --- | --- | --- |
 | 1 | PE2 | FPGA-JTAG | FPGA_TMS | O | No |
 | 2 | PE3 | FPGA-STATUS | FPGA_DONE | I | No |
 | 3 | PE4 | LED | MCU_LED_N | O | No |
-| 4 | PE5 | ETHERNET | ETH_PHY_RESET_N | O (open drain) | No |
+| 4 | PE5 | ETHERNET | ETH_PHY_RESET_HOLD | O | No |
 | 5 | PE6 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 6 | VBAT | POWER | Backup supply; tie to MCU rail if no battery | Power | No |
 | 7 | PC13 | UNCOMMITTED | Spare GPIO | I/O | Conditional |
@@ -1072,8 +1121,8 @@ in 3.2.6; there is no dedicated X/Y hardware requirement.
 | 26 | PA3 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 27 | VSS | POWER | Ground | Power | No |
 | 28 | VDD | POWER | +3V3; all pins connected and locally decoupled | Power | No |
-| 29 | PA4 | UNCOMMITTED | Uncommitted GPIO / DAC_OUT1 | I/O / Analog O | Yes |
-| 30 | PA5 | UNCOMMITTED | Uncommitted GPIO / DAC_OUT2 | I/O / Analog O | Yes |
+| 29 | PA4 | UNCOMMITTED | Uncommitted GPIO | I/O | Yes |
+| 30 | PA5 | UNCOMMITTED | Uncommitted GPIO | I/O | Yes |
 | 31 | PA6 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 32 | PA7 | ETHERNET | ETH_RMII_CRS_DV | I | No |
 | 33 | PC4 | ETHERNET | ETH_RMII_RXD0 | I | No |
@@ -1155,10 +1204,9 @@ Use [IOB Proto Board.kicad_pcb](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad
 and its [project](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad_pro) as the
 mechanical input for layout: **1.6 mm PCB thickness**, with an Edge.Cuts
 bounding envelope of **195.980 × 220.8135 mm** in the supplied orientation.
-Preserve the shaped outline, edge fingers and connector positioning rather
-than replacing it with a rectangle. Check final mechanical fit and close the
-small existing outline endpoint gaps (largest measured **0.0074 mm**) in the
-new layout. The source project remains a reference input.
+Preserve the shaped backplane end and HP backplane fingers. Remove the
+former external I/O tongue and join the two shoulders with a straight edge.
+The prototype remains the reference for mounting holes and cage fit.
 
 Card pitch is **5/8 inch = 15.875 mm (approximately 15.9 mm)**. With a
 **1.6 mm PCB** and allowance for leads/solder joints protruding from the
@@ -1179,41 +1227,44 @@ after capture.
 **Card-edge access and keep-outs**
 
 Reserve an accessible edge service area **before** placing the main ICs or
-sizing the wire-wrap region. Its exact usable span remains H01 until the
-installed card/ejector/mating-socket geometry is measured. The user confirmed
-on 2026-11-24 that **the edge carrying the smaller I/O edge connector is the
+sizing the wire-wrap region. Check the installed ejector sweep and
+mating-socket geometry under H01. The user confirmed
+on 2026-11-24 that **the edge that carried the smaller I/O edge connector is the
 accessible I/O edge** and that the **card extractors are on that same edge**.
-The placement trial puts USB-C in the reported **11 mm** shoulder gap and
-recesses the SD and modular jack openings facing the same edge. The large HP
-edge connector's mating female socket also needs an explicit keep-out. The
-prototype outline alone does not establish these occupied volumes.
+From the left extractor in the KiCad front view, place **RJ45 → 4P4C → SD →
+34-pin IDC → USB-C**. USB-C opens next to the right extractor. The
+measured clear span between extractors is **145.2 mm**. The former I/O
+tongue is removed and the service edge is straight between the shoulders.
+Keep both extractors and the HP backplane mating socket clear.
 
-| Item | Placement / clearance requirement |
-| --- | --- |
-| Large HP card-edge connector and its mating female socket | Preserve contact/wipe/insertion and seating depth. Keep components, solder tails, connector bodies and cable boots outside the complete mated socket volume and tolerances. Reserve mating clearance at the smaller I/O edge connector too. |
-| Card extractors | Allow two equal bodies, approximately 29 mm wide and 9 mm high. Each reaches 25 mm inboard from its side edge and overhangs it by about 4 mm. The drawing marks the two candidate pivot holes in the prototype. Check the actual mounting pins, sweep and finger access. |
-| USB-C | **Must open at the accessible card edge**. Reserve plug insertion/removal and full cable overmould/bend space; it must not be hidden behind a jack, ejector or mating socket. |
-| Full-size SD | Keep the entire latched card within the PCB perimeter. The opening is recessed 7.27 mm from the shoulder. The drawing shows a 6 mm latched projection, leaving the card end 1.27 mm inside the shoulder. Press it 1 mm inward to release it. It ejects 5 mm from the latched position, leaving about 3.73 mm outside the shoulder for removal. |
-| RJ45 / 8P8C and pendant 8P8C | Right-angle openings toward the usable edge/service area. Use the Würth mid-mount recess profile with a clear plug path. Relocate the trial X112/X146 positions or review the small I/O edge allocation. Check lower-side clearance, top latch access, ejectors, hood and adjacent cards. |
-| IDC14 FPGA and IDC20 SWD | Prefer **right-angle, keyed, shrouded 2.54 mm THT** headers, cable mating parallel to the PCB into accessible space. Check header plus mated IDC socket, strain relief and ribbon bend; right-angle does not by itself prove clearance. Select exact parts/footprints after this check. |
-| Status LEDs | Six **SMT** LEDs near the accessible edge, labelled FPGA, STM32, 3V3, 1V2, LINK/ACT and SPEED. Preserve sight lines with plugs and SD inserted; verify viewing angle in the cage. If necessary use side-view SMT parts after selection. |
+The nearby card's **16 mm cable hood** can project into this card's component
+space at a 15.875 mm slot pitch. This is a local obstruction in addition to
+the 12.8 mm installed height limit. Check its actual offset, installed
+envelope and insertion path with the neighboring cable fitted. Putting the
+tall RJ45 nearest the extractor moves it toward the end of the hood span.
 
-Do not approve vertical programming headers on unmated height alone. If a
-right-angle part cannot fit, resolve the service-access arrangement before
-substitution; the previous vertical choices are no longer the baseline.
-Perform a mechanical placement/3D review with actual connector drawings,
-mated cables, ejectors, female socket(s), adjacent cards and manufacturing
-tolerances before routing. The trial SD and jack access lanes cross the
-projected optional 48-way female hood. They are available with that hood
-removed. Simultaneous access needs a physical fit check. Check underside
-protrusions and housing/retention overhang as well as the **12.8 mm** height
-limit. The fit drawing uses the reported extractor widths and marks both
-candidate pivots. Socket clearance and front-to-back extractor sweep still
-need a physical check.
+Replace the 48-contact external card edge with a **keyed 2×17, 2.54 mm
+right-angle IDC header**. Both latches must retain the plug and eject it
+when opened. The placement uses a generic footprint for fit review. Select
+the exact header and mating plug together, including strain relief, and
+verify the complete latch sweep, finger access and ribbon bend. Assign
+external signals and returns within the 34 contacts, with the remaining
+expansion signals available at wire-wrap posts.
 
-The figure records the connector trial before the tab-up jack change. Treat the jack envelopes as provisional.
+In the current KiCad trial the push-pull SD socket opens about **0.9 mm**
+behind the straight service edge. With the paper-tape enclosure model's
+estimated 17.5 mm seated-card projection, the card would extend about
+**16.6 mm past the edge**. The requirement for the seated card to stay
+inside the perimeter remains open. Check the actual seat depth and finger
+access for withdrawal.
 
-![KiCad front view showing connector placement, extractor envelopes, and the latched and ejected SD card positions](../hardware/integrated/connector-placement.svg)
+The current trial rotates the 4P4C jack so its mouth faces inward.
+Verify how the pendant cable reaches it in the cage. The six status LEDs
+sit in an inboard row. Check their visibility with the ribbon cable and
+neighboring hood fitted. The vertical IDC14/IDC20 debug headers remain
+inboard.
+
+![Current KiCad front-edge placement showing RJ45, pendant, SD, IDC34, USB-C and the LED row](../hardware/integrated/connector-placement.svg)
 
 **Two regulator power indicators**
 
@@ -1230,12 +1281,8 @@ Ethernet LEDs the board has **six LEDs total**. Validate current and visibility.
 
 Use an **active-low PE4 status LED**. The accepted parts are KT-0603R/C2286 and
 470 Ω/C23179; validate brightness and GPIO current at capture.
-The MCU debug header is **ST-LINK 2 × 10, 2.54 mm, right-angle** where
-mechanically feasible. Select an exact TME part after the fit review; the
-previous vertical ZL231-20PG/DS1013-20SSIB1-B-0 is superseded. The FPGA
-header is likewise right-angle IDC14. Preserve these electrical assignments,
-checking pin-1/key orientation on each new footprint. Implement the standard 20-pin electrical
-allocation for **SWD only**:
+Use the vertical keyed **CONNFLY DS1013-20SSIB1-B-0 / TME
+ZL231-20PG** for ST-LINK. Preserve the **SWD-only** allocation below.
 
 | Header pin(s) | Connection |
 | --- | --- |
@@ -1249,7 +1296,7 @@ allocation for **SWD only**:
 
 MCU JTAG and SWO/parallel trace stay disabled. PA15/PB3/PB4 are expansion
 GPIO and have no connection to their JTAG cable positions. The FPGA has its
-separate **right-angle 2 × 7, 2.54 mm** JTAG header, subject to the same fit review.
+separate **vertical 2 × 7, 2.54 mm** JTAG header, subject to the same fit review.
 Both header voltage references are sense outputs from the HP-powered board,
 not programmer power inputs. [ST-LINK UM1075][stlink].
 
@@ -1276,42 +1323,50 @@ For `name=hp13210`, the application reads **`[hp13210]`** from the same file.
 name=hp13210
 hardware=hp21xx-integrated
 interface_version=1
-transport=fsmc
-
-[stm32]
-application_id=0x13210001
-build_id=hp13210-20261101-a
-image=/firmware/hp13210.bin
-image_size=<application byte count>
-sha256=<64 hexadecimal digits>
-
-[fpga]
-image=/fpga/hp13210.bit
-image_size=<bitfile byte count>
-usercode=0x13210001
-sha256=<64 hexadecimal digits>
 
 [hp13210]
+stm32_mode=fsmc
+stm32_application_id=0x13210001
+stm32_build_id=hp13210-20261101-a
+stm32_image=/firmware/hp13210.bin
+stm32_image_size=<application byte count>
+stm32_sha256=<64 hexadecimal digits>
+fpga_image=/fpga/hp13210.bit
+fpga_image_size=<bitfile byte count>
+fpga_usercode=0x13210001
+fpga_sha256=<64 hexadecimal digits>
 drive0=drive0.img
 drive1=none
 drive2=none
 drive3=none
+
+[hp12566]
+stm32_mode=none
+fpga_image=/fpga/hp12566.bit
+fpga_image_size=<bitfile byte count>
+fpga_usercode=0x12566000
+fpga_sha256=<64 hexadecimal digits>
+
 ```
 
 The example shows the schema; replace the size/hash placeholders with values
 from the built artifacts. Keep firmware, bitfiles and disk images as separate
 data files, while all platform/application settings live in this one `.cfg`.
 
-- `[profile]`, `[stm32]` and `[fpga]` hold platform selection and image identity.
+- `[profile]` holds board identity and the selected name. The selected named
+  section holds its `stm32_*` and `fpga_*` image metadata and application keys.
 - `name` selects the application section **case-sensitively**. The loader
-  validates platform sections; the application validates its named section.
+  validates the platform and image keys in the selected section. The application
+  validates its own keys within that section.
   Other application sections may coexist without being interpreted or rejected
   by the active application's key parser.
 - For `[hp13210]`, `drive0`–`drive3` are filenames relative to `/images`.
   Missing keys, empty values or `none` leave a drive offline. Images are opened
   read/write only when the card is present and writable.
-- `transport=fsmc` enables the backend transport; `transport=none` leaves all
-  MCU transport pins released for FPGA-only expansion use.
+- `stm32_mode=fsmc` requires STM32 image metadata and enables the backend
+  transport. `stm32_mode=none` leaves the MCU in the resident loader without
+  launching an application, requires only FPGA image metadata and keeps MCU
+  transport pins released for FPGA-only use.
 - Use a shared section-aware parser and reject duplicate keys/sections or a
   missing selected application section. Validate configuration and image files
   before erasing anything or enabling the HP interface.
@@ -1347,15 +1402,16 @@ budget in 3.2.7; hash/SD work and any automatic management must be bounded):
    not hold it in configuration reset while mounting SD.
 2. Mount SD with bounded retries; read/validate the selected profile and the
    files needed for an update before erasing existing images.
-3. Compare the installed application with the expected hash; skip programming
-   if it matches. Otherwise program only the application region, verify and
-   commit its valid marker last.
+3. In `stm32_mode=fsmc`, compare the installed application with the expected
+   hash and program only the application region if needed. Verify the bytes and
+   commit the valid marker last. In `stm32_mode=none`, skip application programming.
 4. With HP power present and DEV absent, check FPGA readiness and the running
    design identity; update
    SPI flash when required using a verified JTAG-to-SPI bridge. The bridge can
    be a support file on SD. Verify the flash image and reload from flash.
 5. Require the selected firmware/FPGA interface agreement before enabling HP
-   service; release JTAG and hand off cleanly to the application.
+   service. Release JTAG and hand off to the application in FSMC mode. In
+   FPGA-only mode, stay in the loader with transport released.
 
 On interrupted application programming, the resident loader must still start
 and retry from SD. Validate installed images before executing them. A single
@@ -1416,15 +1472,15 @@ or the STAT register bit 13. Reading through JTAG is forbidden in DEV mode.
 JPROGRAM (`0x0B`) supports internal reconfiguration without disturbing the common
 rail qualifier or MCU reset branch. [Spartan-6 JTAG configuration/status][ug380]
 
-Update sequence: with HP power present and DEV absent, withdraw
-peripheral/backend readiness, validate the selected bitfile and target, then
-claim JTAG and load the SPI programming bridge. Identify the flash using its
-actual JEDEC ID and part-specific status/erase/program handling. Program and
-read back the intended flash bytes, then invoke internal reload from flash
-and verify DONE plus the expected USERCODE before returning to service.
-Release MCU JTAG outputs afterwards. Use JPROGRAM for reload; do not
-pulse the common rail qualifier or add MCU ownership of physical PROGRAM_B.
-Treat required image replacement as maintenance if it exceeds the host boot budget.
+Update sequence
+
+- With HP power present and DEV absent, withdraw peripheral/backend readiness.
+- Validate the selected bitfile and target. Claim JTAG and load the SPI programming bridge.
+- Identify the installed flash by JEDEC ID and use its part-specific status, erase, program and QE procedures.
+- Program the intended bytes and read them back for verification.
+- Issue JPROGRAM to reload internally from flash. Verify DONE and the expected USERCODE before returning to service.
+- Release the MCU's JTAG outputs after the update. Keep the common PGOOD circuit and physical PROGRAM_B independent of the MCU.
+- Treat an image replacement that exceeds the HP boot budget as maintenance.
 
 A flash interruption can leave FPGA configuration invalid. Recovery through
 the independently booting MCU/SD or external JTAG must remain possible; a
@@ -1498,16 +1554,16 @@ grounded and single configuration file above are the current design.
 
 | ID | Section | Open issue |
 | --- | --- | --- |
-| H01 | 3.4 | Measure the accessible edge span, ejector mount/sweep/finger volumes and all mating female socket envelopes/insertion depths. Review USB-C/SD edge access, RJ45/8P8C plugs/latches/boots, right-angle IDC14/IDC20 mated cables, LEDs and adjacent cards in 3D; close outline gaps and verify fingers/plating, slot fit and 12.8 mm maximum height. |
+| H01 | 3.4 | Measure the accessible edge span, ejector mount/sweep/finger volumes and all mating female socket envelopes/insertion depths. Review USB-C/SD edge access, RJ45/4P4C plugs and boots, adjacent 16 mm hood, IDC34 plug and ejector sweep, vertical IDC14/IDC20 mated cables, LEDs and adjacent cards in 3D; close outline gaps and verify fingers/plating, slot fit and 12.8 mm maximum height. |
 | H02 | 3.2.6 / 3.3.9 | Size the wire-wrap area and choose posts/external connector contacts, using the fixed 1.6 mm pad / 0.8 mm drill geometry. Allocate fitted AUX1/AUX2 and spare RS-232 nodes in the connector pinout; their application functions remain undefined. |
 | H03 | 3.2.1 / 3.3.1 | Validate TLV62585 LC and thermal performance, HP slot input transients and loaded shared +3V3. Establish HP output/pendant currents. |
-| H04 | 3.2.7 / 3.3.7 | Measure the 10 nF PG delay and both TPS3808 reset outputs. Verify thresholds, low-voltage/rapid-cycle behavior, low levels and flash readiness; no dependency on PON. Measure both device startup paths against the first HP auto-boot access, including SPI rate, MCU/SD latency and brownout recovery. |
+| H04 | 3.2.7 / 3.3.7 | Measure the 10 nF PG delay and both isolated reset outputs. Verify thresholds, low-voltage/rapid-cycle behavior, low levels and flash readiness; no dependency on PON. Measure both device startup paths against the first HP auto-boot access, including SPI rate, MCU/SD latency and brownout recovery. |
 | H05 | 3.2.2 / 3.3.2 | Qualify the shared 50 MHz oscillator/fan-out and proposed 8 MHz crystal/load capacitors; verify HSE/USB clock startup. Decide whether RTC crystal/battery support is needed. |
-| H06 | 3.3.8 | Verify RMII timing/jitter with the shared oscillator/fan-out; verify 615008150021 cutouts, installed height and Cat 3 channel performance; validate H1102NLT external magnetics/centre-tap bias, proposed hardware POR, straps, MDIO bias, cable termination/ESD/isolation network, external LED wiring/current and 10/100 current measurements. |
-| H07 | 3.2.3 / 3.4 | Choose INIT_B/DONE/flash bias and exact right-angle IDC14/IDC20 parts/footprints after the mated fit review; verify startup bias, configuration rate and inactive HP states through reset/configuration/JTAG bridge use. |
+| H06 | 3.3.8 | Verify RMII timing/jitter with the shared oscillator/fan-out; verify MTJ-885X1 numbering, installed height and 100BASE-TX channel performance; validate H1102NLT external magnetics/centre-tap bias, proposed hardware POR, straps, MDIO bias, cable termination/ESD/isolation network, external LED wiring/current and 10/100 current measurements. |
+| H07 | 3.2.3 / 3.4 | Verify INIT_B/DONE/flash bias and the selected vertical IDC14/IDC20 key, pin 1 and mated clearance; verify startup bias, configuration rate and inactive HP states through reset/configuration/JTAG bridge use. |
 | H08 | 3.2.5 | Validate receiver/driver thresholds, rise/fall times, transistor/ACT loading, resistor package dissipation and HP timing under real loads. |
 | H09 | 3.3.3 / 3.3.4 | Finalize USB/SD edge footprints and ESD/ground routing. Validate active-low PB0 NPN VBUS sense, self-powered USB behavior, no backpower with HP off and SD switch/transient behavior on shared +3V3. |
-| H10 | 3.3.5 | Finalize the selected 8P8C jack placement, numbered pinout and cable; set baud rate and protected +5 V budget. Allocate spare RS-232 channel connector contacts and validate receiver level translation, power-domain isolation and all loaded drivers. |
+| H10 | 3.3.5 | Verify the installed 4P4C jack, numbered tails and cable continuity; set baud rate and protected +5 V budget. Allocate spare RS-232 channel connector contacts and validate receiver level translation, power-domain isolation and all loaded drivers. |
 | H11 | 3.4 | Validate six edge-visible SMT LEDs, including exactly two power indicators; verify viewing angle with cables/card inserted. Reconcile revised quantities/designators/footprints and initial schematic; confirm exact JLCPCB/TME identities before purchase. |
 
 ### 5.2 Software and validation
@@ -1633,10 +1689,10 @@ FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 [usb-c]: https://www.st.com/resource/en/application_note/an5225-usb-typec-power-delivery-using-stm32-mcus-and-mpus-stmicroelectronics.pdf
 [an2606]: https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf#page=161
 [gd-flash]: https://download.gigadevice.com/Datasheet/DS-00484-GD25Q64E-Rev1.6.pdf
-[modular-jack]: https://www.we-online.com/components/products/datasheet/615008150021.pdf
-[sd-holder]: https://static.chipdip.ru/lib/978/DOC012978091.pdf
-[sd-jlc]: https://jlcpcb.com/partdetail/Xunpu-SD106M/C266603
-[sd-price]: https://jlcpcb.com/parts/2nd/Connectors/SD_Card__Memory_Card_Connector_2589?Manufacturer=XUNPU
+[modular-jack]: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8888/AdamTechCatalog.pdf#page=19
+[ethernet-tme]: https://www.tme.eu/se/en/details/mtj-885x1/rj-connectors/adam-tech/
+[sd-jlc]: https://www.lcsc.com/product-detail/C7529393.html
+[papertape-sd]: https://github.com/MattisLind/hp21xx_papertape_emulator#hardware-revisions
 [usb-connector]: https://jlcpcb.com/partdetail/Korean_HropartsElec-TYPE_C_31_M12/C165948
 [usb-esd]: https://www.lcsc.com/product-detail/C21713975.html
 
@@ -1658,3 +1714,9 @@ FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 [ethernet-magnetics-jlc]: https://jlcpcb.com/partdetail/PulseElec-Pulse_ElecH1102NLT/C18584
 [ethernet-magnetics-product]: https://productfinder.pulseeng.com/product/H1102NL
 [ethernet-magnetics-ds]: https://productfinder.pulseeng.com/doc_type/WEB301/doc_num/H1102NL/doc_part/H1102NL.pdf
+
+[pendant-repo]: https://github.com/MattisLind/stm32pendant/tree/fd9af2a814a7842c89b95f8a403d7bded5a9bce0
+[mpsi-pendant]: https://github.com/MattisLind/mpsi_reimpl/blob/959205709fc8faf574d192f59e8e0d849a44fcc5/hardware/kicad/README.md#pendant-connection
+[pendant-molex-ds]: https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/955/95501/955012441_sd.pdf
+[pendant-molex-tme]: https://www.tme.eu/en/details/mx-95501-2441/rj-connectors/molex/95501-2441/
+[pendant-adam-tme]: https://www.tme.com/us/en-us/details/mtj-445x1/rj-connectors/adam-tech/

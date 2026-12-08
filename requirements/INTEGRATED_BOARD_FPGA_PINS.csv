@@ -37,7 +37,7 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 36,VCCAUX,POWER,+3V3,Power,Required supply,No,Connect every package supply/ground pin
 37,PROGRAM_B,CONFIGURATION,Rail-qualified FPGA reset branch,I,Required reset,No,Common regulator PG qualifier through separate reset output; no PON/NRST tie
 38,CSO_B,CONFIGURATION,Flash /CS pin1,O,Required configuration,No,
-39,INIT_B,CONFIGURATION,"Configuration status, FPGA-rail pull-up and probe access",I / open-drain O,Reserved status,No,
+39,INIT_B,CONFIGURATION,INIT_B status and conditional buffered output,I / O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
 40,IO_P40,HP-BUS,HP SKF; HP contact 12,O,Allocated,No,
 41,IO_P41,HP-BUS,HP T3; HP contact 11,I,Allocated,No,
 42,VCCO_2,POWER,+3V3,Power,Required supply,No,Connect every package supply/ground pin
@@ -57,18 +57,18 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 56,IO_P56,OTHER,Shared 50MHz reference from CDCLVC1104 Y0,I,Allocated,No,
 57,IO_P57,HP-BUS,HP IOB4 TX; HP contact 42,O,Allocated,No,
 58,IO_P58,HP-BUS,HP IOB12 TX; HP contact 57,O,Allocated,No,
-59,IO_P59,UNCOMMITTED,Uncommitted GPIO,I/O,Available,Yes,
-60,M1,CONFIGURATION,Master SPI strap low,I,Required strap,No,
-61,IO_P61,CONFIGURATION,Flash HOLD#/IO3 and buffered activity LED,I/O,Required configuration,No,SN74LVC1G17 input
-62,IO_P62,CONFIGURATION,Flash WP#/IO2 and conditional GPIO,I/O,Required configuration,Conditional,Expansion must be high impedance during configuration and flash access
+59,IO_P59,FPGA-CONTROL,CFG_GPIO_EN for buffered expansion,O,Allocated,No,Released only under the configuration GPIO policy in design section 3.2.3.1.
+60,M1,CONFIGURATION,M1 10 kΩ to GND; conditional GPIO input,I,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
+61,IO_P61,CONFIGURATION,Flash IO3; LED and conditional buffered output,I/O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
+62,IO_P62,CONFIGURATION,Flash IO2 and conditional buffered output,I/O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
 63,VCCO_2,POWER,+3V3,Power,Required supply,No,Connect every package supply/ground pin
-64,MOSI,CONFIGURATION,Flash DI/IO0 pin5,O,Required configuration,No,
-65,DIN,CONFIGURATION,Flash DO/IO1 pin2,I,Required configuration,No,
+64,MOSI,CONFIGURATION,Flash IO0 and conditional buffered output,I/O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
+65,DIN,CONFIGURATION,Flash IO1 and conditional buffered output,I/O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
 66,IO_P66,UNCOMMITTED,Uncommitted GPIO,I/O,Available,Yes,
 67,IO_P67,FPGA-CONTROL,AUX1 ↔ STM32 PB8,I/O,Allocated,Conditional,Fitted MCU/FPGA connection; no IRQ/DRQ function assigned; expansion use requires release by both ends
 68,GND,POWER,GND,Power,Required supply,No,Connect every package supply/ground pin
-69,M0,CONFIGURATION,Master SPI strap high,I,Required strap,No,
-70,CCLK,CONFIGURATION,Flash CLK pin6,O,Required configuration,No,
+69,M0,CONFIGURATION,M0 10 kΩ to +3V3; conditional GPIO input,I,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
+70,CCLK,CONFIGURATION,Flash CCLK and conditional buffered output,O,Required configuration,Conditional,Released only under the configuration GPIO policy in design section 3.2.3.1.
 71,DONE,CONFIGURATION,STM32 PE3; FPGA-side pull-up,I/O,Reserved status,No,
 72,CMPCS_B,CONFIGURATION,Reserved: leave NC or vendor-approved bias,Reserved,Required reserved treatment,No,
 73,SUSPEND,CONFIGURATION,Tie GND when unused,I,Required strap,No,

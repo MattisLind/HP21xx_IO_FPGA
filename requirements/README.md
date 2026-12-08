@@ -3,34 +3,27 @@
 Initial requirements baseline: 2026-10-16.
 
 For the **integrated PCB**, read the [design review](INTEGRATED_BOARD_DESIGN.md),
-revision **0.11, 2026-11-25**. It defines the current component selections and
+revision **0.13, 2026-12-08**. It defines the current component selections and
 pin allocation, four A3 schematic sheets, shared HP power/PG reset, Ethernet,
 USB-C/SD, RS-232 pendant, SWD-only MCU debug, FPGA JTAG and expansion area.
 All 100 STM32 and 144 FPGA package pins have a high-level **Usage** category.
 With active FSMC and fitted AUX1/AUX2, the MCU has **21 available plus five
-conditional expansion GPIOs**, including PA4/PA5 for analog or digital use.
+conditional expansion GPIOs**.
 The board uses one shared 50 MHz oscillator/fan-out, selected buck support
-parts, right-angle keyed IDC14/IDC20 programming headers (exact parts TBD)
-and two Würth 615008150021 tab-up 8P8C jacks. HP powers one shared +3V3 buck and a
-+1V2_FPGA buck; their open-drain PG outputs qualify separate FPGA/MCU reset
-branches without waiting for PON. USB VBUS is sense-only; USB/DFU require HP
-power. The old standalone MCU/SD USB recovery domain is removed.
-Wire-wrap pads/drills match the prototype: **1.6 mm / 0.8 mm**. HSWAPEN and
-SUSPEND are grounded. Card pitch is **5/8 inch (15.875 mm)**; the 1.6 mm PCB
-and adjacent-card solder-side leads leave **12.8 mm maximum component height**.
-Recessed tab-up through-hole 8P8C jacks with external magnetics may be
-hand-soldered after JLCPCB assembly. The pendant shall support dynamic
-selection of an application and its matching FPGA gateware from SD.
-USB-C opens in the **11 mm shoulder gap** at the smaller-connector I/O edge.
-The SD and modular jacks are recessed and face that edge. The latched SD card
-fits inside the PCB perimeter. The
-[connector placement trial](../hardware/integrated/README.md#connector-placement-trial)
-shows the extractor and socket envelopes, plug and card travel, and six SMT
-status LEDs, including **two** power indicators.
-Startup must be measured against host auto-boot; the reported roughly 100 ms
-system-power-good-to-PON interval is model-dependent. The connector placement
-is captured. The shared TLV62585 supplies and reset circuits are captured. The
-Würth jack cutouts and final positions remain to be laid out.
+parts, vertical keyed TME ZL231-14PG and ZL231-20PG programming headers
+and one Adam Tech MTJ-885X1 from TME Ethernet jack. HP powers the common +3V3 and
++1V2_FPGA rails. USB VBUS is sense-only.
+
+The [edge placement trial](../hardware/integrated/README.md#connector-placement-trial)
+puts RJ45, the shared stm32pendant 4P4C interface, SD, a latched 34-pin
+ribbon header and USB-C in that order between the extractors. Six SMT LEDs
+sit behind the ribbon header. The adjacent 16 mm cable hood remains a
+physical fit check.
+
+The pendant supports dynamic selection of an application and matching FPGA
+gateware from SD. Wire-wrap pads/drills match the prototype at **1.6 mm /
+0.8 mm**. The card pitch is **15.875 mm**, with **12.8 mm maximum component
+height** above the 1.6 mm PCB. Measure startup against HP auto-boot.
 
 The loader and application share **`/HP21xx_IO_FPGA.cfg`**. Application settings
 are in the section selected by `name`, e.g. `[hp13210]`. Remaining decisions

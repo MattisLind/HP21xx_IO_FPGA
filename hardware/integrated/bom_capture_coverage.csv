@@ -26,7 +26,7 @@ B025,Clock output source termination,3,3,R26; R27; R28,Earlier capture count onl
 B026,Oscillator OE pull-up,1,1,R25,Earlier capture count only; circuit/net/part reconciliation required
 B027,Flash inactive-state pull-ups,3,3,R1; R2; R3,Captured in revision 0.11
 B028,INIT_B and DONE pull-ups,2,2,R4; R5,Earlier capture count only; circuit/net/part reconciliation required
-B029,Master SPI mode straps,2,2,R6; R7,Earlier capture count only; circuit/net/part reconciliation required
+B029,Master SPI mode straps,2,2,R6; R7,Captured in revision 0.12
 B030,MCU JTAG branch series resistors,3,3,R8; R10; R12,Earlier capture count only; circuit/net/part reconciliation required
 B031,JTAG inactive-state bias,3,3,R9; R11; R13,Earlier capture count only; circuit/net/part reconciliation required
 B032,FSMC strobe inactive pull-ups,3,0,,Not captured; revision 0.10 requirement
@@ -37,12 +37,12 @@ B036,HP receiver transistors,43,43,Q2001; Q2002; Q2003; Q2004; Q2005; Q2006; Q20
 B037,HP receiver reverse-BE clamp diodes,43,43,D2001; D2002; D2003; D2004; D2005; D2006; D2007; D2008; D2009; D2010; D2011; D2012; D2013; D2014; D2015; D2016; D2017; D2018; D2019; D2020; D2021; D2022; D2023; D2024; D2025; D2026; D2027; D2028; D2029; D2030; D2031; D2032; D2033; D2034; D2035; D2036; D2037; D2038; D2039; D2040; D2041; D2042; D2043,Earlier capture count only; circuit/net/part reconciliation required
 B038,Receiver base series resistors,43,43,R2002; R2005; R2008; R2011; R2014; R2017; R2020; R2023; R2026; R2029; R2032; R2035; R2038; R2041; R2044; R2047; R2050; R2053; R2056; R2059; R2062; R2065; R2068; R2071; R2074; R2077; R2080; R2083; R2086; R2089; R2092; R2095; R2098; R2101; R2104; R2107; R2110; R2113; R2116; R2119; R2122; R2125; R2128,Earlier capture count only; circuit/net/part reconciliation required
 B039,Receiver input termination to -2V,43,43,R2001; R2004; R2007; R2010; R2013; R2016; R2019; R2022; R2025; R2028; R2031; R2034; R2037; R2040; R2043; R2046; R2049; R2052; R2055; R2058; R2061; R2064; R2067; R2070; R2073; R2076; R2079; R2082; R2085; R2088; R2091; R2094; R2097; R2100; R2103; R2106; R2109; R2112; R2115; R2118; R2121; R2124; R2127,Earlier capture count only; circuit/net/part reconciliation required
-B040,Receiver collector pull-ups to +3V3,43,43,R2003; R2006; R2009; R2012; R2015; R2018; R2021; R2024; R2027; R2030; R2033; R2036; R2039; R2042; R2045; R2048; R2051; R2054; R2057; R2060; R2063; R2066; R2069; R2072; R2075; R2078; R2081; R2084; R2087; R2090; R2093; R2096; R2099; R2102; R2105; R2108; R2111; R2114; R2117; R2120; R2123; R2126; R2129,Earlier capture count only; circuit/net/part reconciliation required
+B040,Receiver collector pull-ups to +3V3,43,43,R2003; R2006; R2009; R2012; R2015; R2018; R2021; R2024; R2027; R2030; R2033; R2036; R2039; R2042; R2045; R2048; R2051; R2054; R2057; R2060; R2063; R2066; R2069; R2072; R2075; R2078; R2081; R2084; R2087; R2090; R2093; R2096; R2099; R2102; R2105; R2108; R2111; R2114; R2117; R2120; R2123; R2126; R2129,Captured in revision 0.12
 B041,HP output hex inverters,4,4,U2001; U2002; U2003; U2004,Earlier capture count only; circuit/net/part reconciliation required
 B042,HP output emitter transistors,24,24,Q2044; Q2045; Q2046; Q2047; Q2048; Q2049; Q2050; Q2051; Q2052; Q2053; Q2054; Q2055; Q2056; Q2057; Q2058; Q2059; Q2060; Q2061; Q2062; Q2063; Q2064; Q2065; Q2066; Q2067,Earlier capture count only; circuit/net/part reconciliation required
 B043,Driver Schottky base clamps,24,24,D2044; D2045; D2046; D2047; D2048; D2049; D2050; D2051; D2052; D2053; D2054; D2055; D2056; D2057; D2058; D2059; D2060; D2061; D2062; D2063; D2064; D2065; D2066; D2067,Earlier capture count only; circuit/net/part reconciliation required
 B044,Driver collector feed resistors,24,24,R2131; R2134; R2137; R2140; R2143; R2146; R2149; R2152; R2155; R2158; R2161; R2164; R2167; R2170; R2173; R2176; R2179; R2182; R2185; R2188; R2191; R2194; R2197; R2200,Earlier capture count only; circuit/net/part reconciliation required
-B045,Driver +5V base-bias resistors,24,24,R2132; R2135; R2138; R2141; R2144; R2147; R2150; R2153; R2156; R2159; R2162; R2165; R2168; R2171; R2174; R2177; R2180; R2183; R2186; R2189; R2192; R2195; R2198; R2201,Earlier capture count only; circuit/net/part reconciliation required
+B045,Driver +5V base-bias resistors,24,24,R2132; R2135; R2138; R2141; R2144; R2147; R2150; R2153; R2156; R2159; R2162; R2165; R2168; R2171; R2174; R2177; R2180; R2183; R2186; R2189; R2192; R2195; R2198; R2201,Captured in revision 0.12
 B046,Driver input pull-ups to +3V3,24,24,R2130; R2133; R2136; R2139; R2142; R2145; R2148; R2151; R2154; R2157; R2160; R2163; R2166; R2169; R2172; R2175; R2178; R2181; R2184; R2187; R2190; R2193; R2196; R2199,Earlier capture count only; circuit/net/part reconciliation required
 B047,ACT04 local supply bypass,4,4,C2001; C2002; C2003; C2004,Earlier capture count only; circuit/net/part reconciliation required
 B048,MCU,1,1,U1001,Earlier capture count only; circuit/net/part reconciliation required
@@ -65,7 +65,7 @@ B064,USB-C CC pull-downs,2,2,R1002; R1003,Earlier capture count only; circuit/ne
 B067,Connector-side VBUS ESD reference bypass,1,1,C1016,Earlier capture count only; circuit/net/part reconciliation required
 B068,USB D+/D- series positions,2,2,R1004; R1005,Earlier capture count only; circuit/net/part reconciliation required
 B069,USB shell-to-board-ground option,1,1,R1008,Earlier capture count only; circuit/net/part reconciliation required
-B070,Full-size SD holder,1,1,J1002,SD-106M push-push footprint placed with latched card nominally 1.27 mm inside outline. Check ejection access and switch common.
+B070,Full-size SD holder,1,1,J1002,Paper-tape V2.x SHOU HAN push-pull footprint. Verify seated depth and finger access.
 B071,SD card local supply bulk,1,1,C1017,Earlier capture count only; circuit/net/part reconciliation required
 B072,SD card local HF bypass,1,1,C1018,Earlier capture count only; circuit/net/part reconciliation required
 B073,SD card-detect and write-protect pull-ups,2,2,R1014; R1015,Earlier capture count only; circuit/net/part reconciliation required
@@ -75,7 +75,7 @@ B076,SDIO ESD arrays,2,0,,Not captured; revision 0.10 requirement
 B077,Externally supplied RS232,1,1,U1005,Earlier capture count only; circuit/net/part reconciliation required
 B078,UART level/isolation buffer,1,1,U1006,Earlier capture count only; circuit/net/part reconciliation required
 B079,Spare RS232 receiver translation,1,1,U1007,Earlier capture count only; circuit/net/part reconciliation required
-B080,Pendant connector,1,1,J1007,Tab-up 8P8C; pendant pinout and cutout pending
+B080,Pendant connector,1,1,J1007,Molex 4P4C wired to MPSI contact map. Protected supply pending.
 B081,SN75185 rail bypass,3,3,C1024; C1025; C1026,Earlier capture count only; circuit/net/part reconciliation required
 B082,SN75185 +/-12V local bulk,2,2,C1027; C1028,Earlier capture count only; circuit/net/part reconciliation required
 B083,UART buffer local bypass,2,2,C1029; C1030,Earlier capture count only; circuit/net/part reconciliation required
@@ -88,7 +88,7 @@ B089,Pendant protected-output local bulk,1,0,,Not captured; revision 0.10 requir
 B090,Pendant and expansion RS232 line TVS candidates,8,0,,Not captured; revision 0.10 requirement
 B091,Pendant protected +5V connector TVS,1,0,,Not captured; revision 0.10 requirement
 B092,Ethernet RMII PHY,1,0,,Not captured; revision 0.10 requirement
-B093,Unshielded RJ45 receptacle,1,1,J1006,"Tab-up 8P8C; cutout, magnetics and Cat 3 channel qualification pending"
+B093,Unshielded RJ45 receptacle,1,1,J1006,Top-mounted Adam Tech MTJ-885X1 from TME. Tail continuity and magnetics capture pending.
 B094,External Ethernet magnetics,1,0,,Not captured; revision 0.10 requirement
 B095,External PHY LEDs,2,2,D1020; D1021,Ethernet LEDs placed; PHY wiring pending
 B096,PHY LED current limiters,2,0,,Not captured; revision 0.10 requirement
@@ -104,10 +104,9 @@ B105,Cable common-mode termination resistors,4,0,,Not captured; revision 0.10 re
 B106,Cable termination coupling capacitor,1,0,,Not captured; revision 0.10 requirement
 B107,PHY address mode and regulator/clock straps,6,0,,Not captured; revision 0.10 requirement
 B108,MDIO pull-up,1,0,,Not captured; revision 0.10 requirement
-B109,PHY hardware POR supervisor,1,0,,Not captured; revision 0.10 requirement
-B110,PHY POR CT delay selector,1,0,,Not captured; revision 0.10 requirement
-B111,PHY nRST pull-up,1,0,,Not captured; revision 0.10 requirement
-B112,PHY POR supervisor bypass,1,0,,Not captured; revision 0.10 requirement
+B109,PHY reset hold transistor,1,1,Q1332,Captured in revision 0.12
+B110,PHY reset gate pull-up,1,1,R1331,Captured in revision 0.12
+B111,PHY nRST pull-up,1,1,R1332,Captured in revision 0.12
 B113,PHY-side Ethernet MDI ESD array,1,0,,Not captured; revision 0.10 requirement
 B114,Cable-side Ethernet surge/ESD protection,,0,,Not captured; revision 0.10 requirement
 B121,MCU NRST pull-up,1,1,R1027,Earlier capture count only; circuit/net/part reconciliation required
@@ -117,11 +116,11 @@ B124,USB VBUS presence detector transistor,1,1,Q1001,Captured in revision 0.11
 B125,VBUS detector base input resistor,1,1,R1311,Captured in revision 0.11
 B126,VBUS detector base discharge resistor,1,1,R1312,Captured in revision 0.11
 B127,VBUS detector collector pull-up,1,1,R1313,Captured in revision 0.11
-B128,FPGA JTAG header,1,1,J1,Right-angle IDC14 trial footprint placed
-B129,STM32 ST-LINK SWD header,1,1,J1003,Right-angle IDC20 trial footprint placed
+B128,FPGA JTAG header,1,1,J1,Captured in revision 0.12
+B129,STM32 ST-LINK SWD header,1,1,J1003,Captured in revision 0.12
 B130,BOOT0 and DEV jumper headers,2,2,J1004; J1005,Earlier capture count only; circuit/net/part reconciliation required
 B131,BOOT0 and DEV removable shunts,2,0,,Not captured; revision 0.10 requirement
-B132,Top expansion and spare RS232 connector,1,1,J3001,48-contact edge footprint placed; pin allocation pending
+B132,External expansion ribbon header,1,1,J3001,Generic right-angle latched IDC34 footprint placed. Part and pin allocation pending.
 B133,Wire-wrap posts,,0,,Not captured; revision 0.10 requirement
 B134,Integrated PCB and HP card-edge fingers,1,1,J2001,Prototype outline and backplane fingers captured; check plating and fit
 B135,Card mounting hardware and front-panel support,,0,,Not captured; revision 0.10 requirement
@@ -133,10 +132,13 @@ B140,1.2V power LED sensing transistor,1,1,Q1,Earlier capture count only; circui
 B141,1.2V power LED base resistor,1,1,R23,Earlier capture count only; circuit/net/part reconciliation required
 B142,1.2V power LED base discharge resistor,1,1,R24,Earlier capture count only; circuit/net/part reconciliation required
 B143,1.2V power LED series resistor,1,1,R22,Earlier capture count only; circuit/net/part reconciliation required
-B145,Common regulator PG pull-up,1,1,R307,Captured in revision 0.11
-B146,Rail qualification and isolated reset outputs,2,2,U1301; U301,Captured in revision 0.11
-B147,Rail reset delay support network,2,2,C1301; C308,Captured in revision 0.11
-B148,Rail reset qualifier local bypass,3,3,C1302; C309; C310,Captured in revision 0.11
-B149,FPGA PROGRAM_B pull-up,1,1,R308,Captured in revision 0.11
-B150,Common PG delay capacitor,1,1,C307,Captured in revision 0.11
-B151,FPGA SPI activity LED buffer,1,1,U302,Captured in revision 0.11
+B145,Common regulator PG pull-up,1,1,R307,Captured in revision 0.12
+B146,PGOOD Schmitt inverter,1,1,U331,Captured in revision 0.12
+B147,Isolated reset pull-downs,2,2,Q1331; Q331,Captured in revision 0.12
+B148,Reset and configuration buffer bypass,4,4,C309; C310; C3301; C3302,Captured in revision 0.12
+B149,FPGA PROGRAM_B pull-up,1,1,R308,Captured in revision 0.12
+B150,Common PG delay capacitor,1,1,C307,Captured in revision 0.12
+B151,FPGA SPI activity LED buffer,1,1,U302,Captured in revision 0.12
+B152,Configuration expansion output buffer,1,1,U3301,Captured in revision 0.12
+B153,Configuration expansion enable gate,1,1,U3302,Captured in revision 0.12
+B154,Configuration expansion enable bias,1,1,R3301,Captured in revision 0.12

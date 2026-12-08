@@ -1,9 +1,9 @@
 # Integrated-board power calculation and component selection
 
-Revision **0.11 — 2026-11-25 — TLV62585 and timed PGOOD**. Companion to
+Revision **0.12 — 2026-11-28 — TLV62585 and timed PGOOD**. Companion to
 [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md).
 
-The HP supply ratings supplied by the user are **4.85 V / 50 A** and
+The HP supply ratings supplied by the user are **4.85 V / 50 A** (4.5 V on the HP 2116) and
 **−2 V / 15 A** for the machine. These establish available source capacity,
 not the current rating of an individual card-edge contact or this PCB.
 The board also has +12 V and −12 V available for RS-232. +28 V is unused.
@@ -47,7 +47,8 @@ then separate reset branches. Release startup without PON or firmware;
 preserve local MCU reset isolation and flash-ready timing. Detailed reset,
 brownout and auto-boot acceptance requirements are in
 [design section 3.2.7](INTEGRATED_BOARD_DESIGN.md#327-rail-qualified-reset-and-early-configuration).
-Fit a 10 kΩ pull-up and 10 nF to ground on RAILS_GOOD. Two TPS3808G33 supervisors use separate 330 pF CT capacitors and independent reset outputs.
+Fit a 10 kΩ pull-up and 10 nF to ground on RAILS_GOOD. The SN74LVC1G14
+drives two separate 2N7002 reset pull-downs.
 
 ## 2. Pull-ups and shared 3.3 V load
 
@@ -181,9 +182,10 @@ from the same PG qualification; the local MCU RC is not its timing guarantee.
 The +5 V driver base-bias load is separate from the 3.3 V pull-ups. With a
 provisional 0.4 V Schottky/output clamp, 24 inactive channels draw
 `24 × (4.85 − 0.4) / 220 = 0.485 A` directly from HP +5 V. A 220 Ω resistor
-then dissipates about **90 mW**. Do not blindly copy a 62.5 mW 0402 footprint
-for these resistors; the expanded BOM proposes 1206 / 0.25 W for
-additional margin. Verify hot derating.
+then dissipates about **90 mW**. Use Basic **C17557, 0805, 125 mW at
+70 °C**. The zero-drop 5.0 V case with −1% tolerance is 115 mW. Verify
+actual clamp drop, supply maximum and local temperature against derating.
+[JLCPCB part](https://jlcpcb.com/partdetail/18245-0805W8F2200T5E/C17557).
 Include the ACT gate sink currents and transistor loading in the circuit
 review. The TI ACT04 data sheet permits 200 mA continuous package VCC/GND
 current and specifies TTL inputs, but the actual chosen manufacturer's part
@@ -257,7 +259,7 @@ snapshots are not part of the design record. Resolve unavailable components
 when preparing an order, checking substitutions against electrical and footprint
 requirements.
 
-The SD holder is **SD-106M/C266603**: pad 10 CD to PC7 and pad 11 WP to
+The SD holder is **SHOU HAN SD-CARD 11P/C7529393**: pad 10 CD to PC7 and pad 11 WP to
 PB1, both switches to GND with MCU-rail pull-ups. The flash is
 **GD25Q64ESIGR/C2831359**, 208 mil SOP-8, JEDEC **C8 40 17**. Provision
 nonvolatile QE for x4 boot and provide pull-ups on IO2 and IO3.
@@ -280,8 +282,7 @@ lists 49 mA maximum chip current for 100BASE-TX; magnetics add about 41 mA
 typically. At 10BASE-T, the corresponding figures are 24 mA maximum chip
 current and about 100 mA typical magnetics current. The latter is the larger
 load. These figures exclude LEDs; the allocation includes LED current and margin.
-Both ports use the tab-up Würth 615008150021 mid-mount jack. Ethernet
-retains external isolation magnetics and requires Cat 3 channel qualification.
+Ethernet uses Adam Tech MTJ-885X1 and external isolation magnetics.
 
 The 200 mA total is an engineering allocation mixing maxima and typical
 magnetics figures, not a guaranteed worst-case specification. Verify it with
@@ -290,10 +291,9 @@ both link speeds, traffic and the chosen LED/termination network.
 
 Supply this branch from `+3V3`. Keep its internal 1.2 V regulator output
 local to the PHY; it is not another source for `+1V2_FPGA`. The
-common 50 MHz clock drives PHY CLKIN and MCU PA1. The hardware power-on reset
-delay must meet the PHY's 25 ms requirement before release, even if MCU
-firmware has not started; PE5 can assert an additional reset. MCU and PHY
-share +3V3. Keep the PHY delay separate from FPGA/MCU release.
+common 50 MHz clock drives PHY CLKIN and MCU PA1. The PHY remains held in reset by an NMOS while PE5 is high impedance.
+Firmware drives PE5 low after the 25 ms supply and clock delay, and can
+reassert reset via PE5 high. PHY initialization does not delay FPGA or MCU release.
 
 ## 8. Presence sensing and configuration bias
 
