@@ -8,7 +8,7 @@ Open [HP21xx_IO.kicad_pro](HP21xx_IO.kicad_pro) in KiCad. The root drawing is
 
 The trial places **RJ45 → 4P4C → SD → latched IDC34 → USB-C** from the
 left extractor to the right extractor in the KiCad front view. J2001 retains
-the HP backplane fingers and the prototype mounting holes remain in place.
+the HP 21xx backplane fingers and the prototype mounting holes remain in place.
 
 [PCB](HP21xx_IO.kicad_pcb) · [Placement PDF](connector-placement.pdf)
 
@@ -42,9 +42,9 @@ complete the board placement and routing.
 
 | Drawing | Captured contents |
 | --- | --- |
-| FPGA root | All 144 package pins across four units; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP/core power indicators; initial local bypassing. |
+| FPGA root | All 144 package pins across four units; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP 21xx/core power indicators; initial local bypassing. |
 | STM32 | All 100 package pins; independent 8 MHz crystal; shared +3V3; HRO USB-C and ESD/sense/Rd circuitry; SD-CARD 11P logical contact map, card switches and pulls; accepted SWD header; BOOT0/DEV jumpers; PG-qualified reset and button; SN75185 and pendant/spare receiver translation; MCU status indicator and separate RJ45 and 4P4C symbols. |
-| HP interface | All **43 receivers**, **24 drivers**, **four hex ACT04 ICs**, per-channel resistor/diode networks; logical 86-contact HP edge numbering; power entry and PON bus receiver. Driver-input pull-ups go to **+3V3_HP**. |
+| HP 21xx interface | All **43 receivers**, **24 drivers**, **four hex ACT04 ICs**, per-channel resistor/diode networks; logical 86-contact HP 21xx edge numbering; power entry and PON bus receiver. Driver-input pull-ups go to **+3V3_HP**. |
 | Expansion | Access to 31 FPGA/shared nets, 26 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; IDC34 contact and post allocation remain open. |
 
 Accepted purchasing
@@ -66,7 +66,7 @@ confirms the four J1007 contacts match the MPSI host assignment.
 [capture_validation.json](capture_validation.json) records the initial check.
 That exported KiCad netlist contains **1,665 checked connected pins**, with
 **zero unintended merges of differently named design nets**. The checker
-also verifies all 144 FPGA and 100 MCU package numbers, exact HP channel
+also verifies all 144 FPGA and 100 MCU package numbers, exact HP 21xx channel
 counts, three regulators, 21 transport/AUX links, local bypass counts, all
 four A3 sheets, and both USB-C data orientations against the HRO footprint.
 
@@ -92,7 +92,7 @@ procurement/design baseline; do not order from the partial schematic BOM.
 
 - Measure the PGOOD reset release, flash-ready margin, x4 timing and host
   auto-boot readiness. Verify vertical IDC plug height and adjacent-card clearance.
-- The wire-wrap prototype validated the HP driver/receiver pull-ups. Verify
+- The wire-wrap prototype validated the HP 21xx driver/receiver pull-ups. Verify
   electrical timing and resistor dissipation on the integrated PCB.
 - Capture Ethernet PHY, H1102NLT magnetics, PHY LED support,
   strap/termination/filtering and ESD/isolation circuitry. Those selected
@@ -108,9 +108,9 @@ procurement/design baseline; do not order from the partial schematic BOM.
   Generic assigned footprints still need mechanical review against the exact
   manufacturer's drawings before PCB transfer.
 - Assign the 34 ribbon contacts and finish the expansion post geometry.
-  Check HP backplane finger orientation, plating and bevel before fabrication.
+  Check HP 21xx backplane finger orientation, plating and bevel before fabrication.
 - Review reset/partial-power behavior, FPGA configuration bias, PON levels,
-  resistor dissipation, crystal startup, power LED sensing and HP timing.
+  resistor dissipation, crystal startup, power LED sensing and HP 21xx timing.
 
 ## Files and repeatable checks
 

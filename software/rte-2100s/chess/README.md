@@ -121,4 +121,4 @@ cd build/rte-2100s-chess
 The cold-boot game test uses the 2100 model with stops enabled for
 unimplemented instructions, unused select codes and unreported I/O errors.
 Both computer replies, board updates and normal return to RTE were tested.
-Physical HP/FPGA/STM32 execution remains to be tried.
+Physical HP 21xx/FPGA/STM32 execution remains to be tried.

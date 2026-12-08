@@ -67,7 +67,7 @@ It is not expected to fit arbitrary CPU speeds with no corresponding scaling.
 Recorded normal response maxima were2.68us WRITE /2.44us READ with0.2-us
 polling, and8.72us WRITE /8.48us READ with8-us polling. The third WRITE in
 step32 was discarded at an observed24.04us or20.48us gap respectively. These
-include polling/FSMC timing; they are not the physical HP's response times.
+include polling/FSMC timing; they are not the physical HP 21xx's response times.
 
 These are bounded transfer tests, **not a full section1 or diagnostic pass**.
 Exploratory slower-CPU runs beyond this range stalled around REFINE/CHECK;
@@ -99,6 +99,6 @@ and ARM results are under `build/transfer-timing/`. Hardware programming is
 separate; build success does not establish physical diagnostic acceptance.
 
 The USB status report now includes maximum observed READ and WRITE response
-times. These retained maxima include polling/service delay and are not HP
+times. These retained maxima include polling/service delay and are not HP 21xx
 edge timestamps. Use them with the next physical diagnostic result when
 deciding whether the20-us setting needs further adjustment.

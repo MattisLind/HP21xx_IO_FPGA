@@ -53,7 +53,7 @@ Latest physical step47:944/1024, status000041, cylinder0/head1/sector16.
 Independent commit/event/HPinput counters all944 while C++ reaches2048bytes.
 The256-sample recorder caught NOE low for20ns while NWE remained low during
 a DATA write. The unqualified read decoder interpreted this as a read: dataIRQ
-cleared and flag buffer set380ns before actual write completion. HP dataflag
+cleared and flag buffer set380ns before actual write completion. HP 21xx dataflag
 rose340ns before completion, exposing the preceding word.
 
 The read decoder now requires NWE high and a read window present on two
@@ -79,7 +79,7 @@ the diagnostic failure, despite passing the standalone bus tests. Evidence
 
 A targeted measurement-only FPGA image809a8bbe... is now installed. It adds
 independent per-READ commit/event counts (not gated by command-completion
-attention), and captures256 samples of AD, FSMC controls and HP flags around
+attention), and captures256 samples of AD, FSMC controls and HP 21xx flags around
 a flag-busy event in the failing cylinder0/head1/sector16 READ. Protocol logic
 is unchanged from the stable-release fix. All22 protocol variants and the
 mirror/counter/trace unit test pass; ISE7.595ns. A targeted diagnostic rerun is
@@ -178,7 +178,7 @@ stop requests. The lost 71 DMA words require explanation before changing EOC.
 No production handshake change or STM32 flash write. Temporary source/image:
 `build/step47-instrumented-board/hp13210a_core.v` and `controller.bit`.
 Base protocol is the installed step35 READ-CLC controller. Added counters track
-DATA staging, selected HP IOI rising edges, accepted data STC falling edges,
+DATA staging, selected HP 21xx IOI rising edges, accepted data STC falling edges,
 staging while the old flag is high, staging during CLF, request while IRQ
 already set, raw STC falling edges, and last-stage flag state. Raw STC includes
 command-channel pulses, so it is not directly the data request count.
@@ -194,14 +194,14 @@ also demonstrates a baseline lost-ready-event case: staging while old flag
 is high, before CLF, loses the flag event. **Whether physical step47 encounters
 that condition remains unproven.** Do not call this the physical root cause.
 
-User confirmed HP halted. STM32 halted, temporary image loaded into SRAM,
+User confirmed HP 21xx halted. STM32 halted, temporary image loaded into SRAM,
 FSMC checks passed, same image reloaded to clear test state, existing
 17f81beb... STM32 ELF verified and reset/run. SPI flash untouched. Fresh FAT
 mounted/all4READY, commands/errors/dropped0, idle CSR/request0000. Serial
 captures remain `build/serial-logs/20261029T062605Z/`. Receipt and all evidence:
 `build/step47-investigation/result.json` and its surrounding directory.
 
-Next: user repeats normal diagnostic P002000/S000000, leaves HP halted.
+Next: user repeats normal diagnostic P002000/S000000, leaves HP 21xx halted.
 Read counters with OpenOCD and
 `build/step47-investigation/read-counters.tcl`, preserving the FPGA state;
 this script halts STM32 without reset. Record counters with console and fresh
@@ -211,13 +211,13 @@ A passing rerun on the instrumented layout alone is not proof of a fix.
 ## Counter rerun and bounded candidate — 2026-10-29
 
 The next physical run stopped with936/1024 words and status000041. Retained
-counters: DATA completion events1179, HP inputs936, accepted data STC936,
+counters: DATA completion events1179, HP 21xx inputs936, accepted data STC936,
 flag-busy177, CLF overlap0, IRQ already set0, raw STC937, last-stage flags0040.
 SWD SRAM snapshot confirms actual C++ position2048 bytes/length2048 bytes,
 head1/sector16, commands71/errors3. STM32 was resumed without reset after
 preserving `physical-counters.log`, `backend-sram.bin`, and `backend-sram.log`.
 These are distinct measurements: FPGA completion-event count1179 is not the
-software word count1024. HP input count agrees exactly with the console.
+software word count1024. HP 21xx input count agrees exactly with the console.
 
 A directed bus test generates two NWE excursions under a single latched NADV
 address. Baseline counts two DATA completion events; a candidate write-done

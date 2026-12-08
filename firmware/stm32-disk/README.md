@@ -8,7 +8,7 @@ checks are recorded in [outstanding questions](../../requirements/OUTSTANDING_QU
 The existing [USB/FSMC transport test](../stm32/README.md) remains available;
 the user confirmed 19 consecutive passing iterations on 2026-10-25.
 
-The HP diagnostic with data select code **14**, command **15** (octal) reached
+The HP 21xx diagnostic with data select code **14**, command **15** (octal) reached
 E50 because no drive was ready. This backend marks successfully opened images
 ready and services the disk commands; it does not establish that the whole
 controller now passes diagnostics. The observed E50 is consistent with the
@@ -137,8 +137,8 @@ The backend starts with all drives not ready and waits 500 ms before the first
 SD/FAT initialization. Failed attempts tear down the filesystem registration and
 SD peripheral before trying again. The first five attempts are separated by
 500 ms; subsequent attempts are separated by two seconds, allowing a card to be
-inserted after startup. Intervals start after each attempt finishes. USB and HP
-status polling continue between attempts. Wait for READY before starting HP tests.
+inserted after startup. Intervals start after each attempt finishes. USB and HP 21xx
+status polling continue between attempts. Wait for READY before starting HP 21xx tests.
 
 While mounted, a live card-status command runs once per second, only when the
 backend has no transfer, pending command, or seek in progress. An image I/O error
@@ -151,7 +151,7 @@ are reset on attachment, but diagnostic command/error/trace counters are retaine
 The `?` report includes mount attempts, failures, detected losses and mount state.
 
 Software detection is not instantaneous and cannot guarantee observing a very
-brief removal/reinsertion between probes. Stop HP disk activity before removing
+brief removal/reinsertion between probes. Stop HP 21xx disk activity before removing
 the card: removal during writes can still leave incomplete sectors or FAT damage.
 A buffered read may finish before removal is detected. Low-level block operations
 and card-ready waits are bounded (one second with the current settings); no SD
@@ -205,7 +205,7 @@ operations are handled inside the FPGA and do not generate a backend command
 request, so they cannot normally be traced by this firmware. No per-word
 records or periodic availability-refresh records are emitted.
 
-The error numbers below are **STM32 trace codes**, separate from the HP
+The error numbers below are **STM32 trace codes**, separate from the HP 21xx
 diagnostic's E codes. Runtime errors also increment the backend's `errors`
 counter; startup/configuration errors are reported by their codes and the
 status message.
@@ -215,7 +215,7 @@ status message.
 | `E01` | Command addressed an offline or quarantined drive |
 | `E02` | Seek requested while that drive was already seeking |
 | `E03` | Invalid seek cylinder/head/sector |
-| `E04` | Unsupported command; ignored without HP completion or attention |
+| `E04` | Unsupported command; ignored without HP 21xx completion or attention |
 | `E05` | Invalid transfer cylinder/head/sector |
 | `E06` | Requested cylinder differs from the drive's current cylinder; write/init exits, reference-style read/check may continue |
 | `E07` | Image read failed; drive quarantined |
@@ -267,7 +267,7 @@ CSR read acknowledges command IRQ. Capture the report promptly after a failure.
 
 At startup, valid images clear not-ready and set first-status. Missing images
 remain not-ready. The firmware republishes availability every 10 ms while no
-data transfer is active, because HP POPIO resets the FPGA's status vector too.
+data transfer is active, because HP 21xx POPIO resets the FPGA's status vector too.
 An image I/O error sets data-error/unsafe/not-ready on the affected drive and
 makes all images unavailable. Idle media recovery, rather than this status
 refresh, tears down and reopens the card before clearing media quarantine.
@@ -308,7 +308,7 @@ data. Normal full-cylinder termination retains EOC instead of treating the
 continuation request as an overrun.
 
 USB status reports the maximum observed READ/WRITE response waits to guide the
-next physical test; these are poll timestamps, not HP edge measurements. The
+next physical test; these are poll timestamps, not HP 21xx edge measurements. The
 [CPU transfer experiment](../../diagnostics/hp13210/transfer-timing.md) records
 the timing controls, normal DMA checks and deliberate-overrun tests. Hardware
 acceptance of the 100/20-us adjustment is pending.
@@ -322,7 +322,7 @@ The step35 READ-overrun repair is in the FPGA: it remembers final READ DMA
 CLC and rejects a later STC before command completion. This preserves the
 20us normal software response window and prevents an extra image word from
 being staged. The STM32 CHECK-DMA firmware remains compatible without a code
-change. Overrun set by the FPGA may appear in HP status without a software
+change. Overrun set by the FPGA may appear in HP 21xx status without a software
 `OV` trace event. See [the comparison and validation](../../diagnostics/hp13210/read-overrun.md).
 
 Host tests cover configuration errors and mapping, image geometry/byte order,
@@ -340,7 +340,7 @@ wraparound, overflow reporting and dropped-record accounting.
 First run the already installed USB/FSMC transport test and confirm repeated
 passes. Then test SD mounting and drive mapping with the new image, followed
 by non-destructive reads and writes to a disposable disk image. Compare readback
-bytes on the host, then rerun the HP diagnostic. Physical tests, RTE II boot,
+bytes on the host, then rerun the HP 21xx diagnostic. Physical tests, RTE II boot,
 precise overrun behavior and write protection remain outstanding.
 
 ### Exact-fit writes at the cylinder boundary

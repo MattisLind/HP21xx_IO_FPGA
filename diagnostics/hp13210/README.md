@@ -49,11 +49,11 @@ E64 STATUS IS 000003 SHOULD BE 000000
 H51 CYL 0000 HEAD 00 SECTOR 00 WORD COUNT 0000 UNIT 00
 ```
 
-The HP status word is octal. In the implemented FPGA status-word layout,
+The HP 21xx status word is octal. In the implemented FPGA status-word layout,
 bit 1 is data error and bit 0 is the aggregate error indicator. Thus `000003`
-means **data error plus aggregate error**, not drive busy (HP bit 2).
+means **data error plus aggregate error**, not drive busy (HP 21xx bit 2).
 The STM32 SET/CLEAR STATUS register uses a different packing: its data-error
-mask is bit 0. Do not decode the HP word using the STM32 register masks.
+mask is bit 0. Do not decode the HP 21xx word using the STM32 register masks.
 
 The concurrent USB trace still shows unsupported commands (`??`, `E04`)
 followed by `CM`. The installed firmware's unsupported-command path sets
@@ -79,7 +79,7 @@ The simultaneous STM32 trace showed `D3 ?? D3 E04 D3 CM`, then
 `D0 ?? D0 E04 D0 CM`. Its earlier status report had
 `commands=136 errors=136 trace_dropped=0`; those counters are historical,
 not a count of this seek alone. `E04` here is a **STM32 unsupported-command
-error**, separate from the HP diagnostic error numbers. FAT and image opening
+error**, separate from the HP 21xx diagnostic error numbers. FAT and image opening
 have succeeded; successful disk transfers have not been established.
 
 In `12960-18004_Rev-1805.src`, section 1 step 1 reads and checks initial drive
@@ -102,7 +102,7 @@ the initial C++ backend responded to unsupported commands with data-error
 status and attention/completion. The reference ignores them. That response
 could introduce unwanted attention, so it has been removed and regression
 tested. It does **not** explain why unsupported command values were received,
-and is not yet a verified fix for this HP failure. The updated USB `?` report
+and is not yet a verified fix for this HP 21xx failure. The updated USB `?` report
 retains raw CSR, command and RAR observations to help investigate that next.
 
 Further candidates include FSMC reads when switching register addresses and
@@ -188,7 +188,7 @@ checks both that 14 and 15 are independent of each other and that STF to other
 codes in that range does not set their flags. It is a selection-isolation test,
 not an exhaustive test of every command or data-bit pattern.
 
-### 2. Command-channel HP interrupt handling
+### 2. Command-channel HP 21xx interrupt handling
 
 The data channel returns before this part; **command channel 15** executes it.
 The diagnostic installs an interrupt trap instruction in location 15, sets
@@ -206,7 +206,7 @@ JMP/JSB sequences. It then checks:
 - After STC/STF 15, CLC 0 clears interface controls and suppresses the pending
   interrupt when CPU interrupts are enabled again.
 
-Thus the run provides evidence for the HP command-channel interrupt path,
+Thus the run provides evidence for the HP 21xx command-channel interrupt path,
 acknowledgement and control gating as well as flag/skip logic. It does not
 test arbitration between simultaneously requesting peripheral cards, or the
 STM32-side IRQ/DRQ connections.
@@ -255,7 +255,7 @@ At this point **none of the five main disk-test sections has started** on the
 normal path. There has been no verified sector read/write, DMA disk transfer,
 CRC/data-pattern check, mechanical seek completion on a ready drive, or timed
 DMA-overrun test. The successful work is nevertheless substantial: both
-channels' flags and selection isolation, the command-channel HP interrupt
+channels' flags and selection isolation, the command-channel HP 21xx interrupt
 checks, repeated status transactions, and the not-ready initialization path's
 two-word ADDRESS RECORD and completion handshakes.
 
@@ -352,14 +352,14 @@ firmware is not an explanation for failure of this basic flag test.
 
 ## Standalone tests
 
-Generate the checked-in listings, assembly and HP absolute binary tapes with:
+Generate the checked-in listings, assembly and HP 21xx absolute binary tapes with:
 
 ```sh
 make flag-diagnostics
 ```
 
 These programs start at **002000**. Load only one at a time, using the normal
-HP absolute loader or entering the `.lst` words at the console. They overwrite
+HP 21xx absolute loader or entering the `.lst` words at the console. They overwrite
 that memory area, including part of a previously loaded diagnostic; reload
 DSN afterwards if needed. Set P to `002000` and run.
 
@@ -396,7 +396,7 @@ wrapper convention**, selected receiver outputs below must be low together
 while IOG is active; asserted SKF is low at the FPGA's driver-input pin.
 Those are implementation expectations, not measured hardware facts.
 
-| Signal | HP connector | Receiver/driver channel | FPGA pin |
+| Signal | HP 21xx connector | Receiver/driver channel | FPGA pin |
 | --- | --- | --- | --- |
 | IOG | 15 | B1RI3 | P33 |
 | Lower SCM | 14 | B1RI2 | P34 |
@@ -419,7 +419,7 @@ The generator's instruction-flow model checks successful paths and injected
 missing-skip, stuck-skip, stuck-flag and cross-channel faults. Unit tests also
 check instruction encodings and absolute-tape record/checksum integrity.
 `make test` includes these checks and the existing FPGA simulations. These
-programs have not yet run on the real HP, and the model is not a CPU or bus
+programs have not yet run on the real HP 21xx, and the model is not a CPU or bus
 timing simulation. No FPGA or STM32 download is required to generate them.
 
 ## Standalone command-latch stimulus
@@ -447,21 +447,21 @@ literal permits other opcode/drive patterns without issuing STC. All values
 in the listings are octal. Both have matching `.asm` and `.abs` artifacts.
 
 To assess the hardware result, inspect the FPGA Command/status register through
-STM32 FSMC at CPU address **0x60000004** while the HP holds this pattern. The
+STM32 FSMC at CPU address **0x60000004** while the HP 21xx holds this pattern. The
 expected command nibble is **3**, drive **0**, protected/defective bits **0**:
 `(raw & 0xF303) == 0x3000`. Abort bits 5:2 may retain earlier history and are
-not part of that comparison. A returned HP attention word is not command
+not part of that comparison. A returned HP 21xx attention word is not command
 readback. USB `?` reports the last *dispatched* command, which this no-STC test
 does not update; it cannot verify this test. Use a deliberate direct Command
 read, not CSR (CSR reads acknowledge IRQ). No new firmware is needed.
 
 Compare the held test with the loop to separate retained latch values from
-transient timing. After either test, operator-halt the HP before inspection.
+transient timing. After either test, operator-halt the HP 21xx before inspection.
 A successful result establishes only this register-write/read path; it does
 not validate command IRQ capture, seek handshake, or disk operation. These
 programs have passed offline flow/encoding/tape checks but have not yet run
-on the HP. Existing serial capture remains active; no program has been sent
-to the HP by the generator.
+on the HP 21xx minicomputer. Existing serial capture remains active; no program has been sent
+to the HP 21xx by the generator.
 
 ## One-shot standalone SEEK at 076000
 

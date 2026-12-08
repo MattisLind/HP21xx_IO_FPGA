@@ -3,35 +3,35 @@
 Revision **0.12 — 2026-11-28 — TLV62585 and timed PGOOD**. Companion to
 [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md).
 
-The HP supply ratings supplied by the user are **4.85 V / 50 A** (4.5 V on the HP 2116) and
+The HP 21xx supply ratings supplied by the user are **4.85 V / 50 A** (4.5 V on the HP 2116) and
 **−2 V / 15 A** for the machine. These establish available source capacity,
 not the current rating of an individual card-edge contact or this PCB.
 The board also has +12 V and −12 V available for RS-232. +28 V is unused.
 
 ## 1. Supply arrangement
 
-HP supplies the complete board through **two buck stages**: shared **+3V3**
+HP 21xx supplies the complete board through **two buck stages**: shared **+3V3**
 and FPGA core **+1V2_FPGA**. Remove the third MCU buck and both SS14 power-OR
 diodes. USB VBUS provides presence sensing and connector protection reference
 only. The former standalone USB-powered MCU/SD bench-recovery use case is
-removed; USB communications and recovery remain available with HP power on.
+removed; USB communications and recovery remain available with HP 21xx power on.
 
 Use two **TI TLV62585PDRLR / C485118**, 3 A, SOT-563. PG is pin 6.
 [TI data sheet][buck-ds].
 
 | Rail | Source | Loads | Planning load | Regulator rating |
 | --- | --- | --- | --- | --- |
-| +3V3 | HP 4.85 V | FPGA VCCO/VCCAUX, HP logic bias, flash, clock, Ethernet, STM32, SD and support | **1.2134 + 0.500 = 1.7134 A** | **3 A rated**; verify combined transients and thermal headroom |
-| +1V2_FPGA | HP 4.85 V | FPGA VCCINT | **1.0 A provisional** | 3 A |
+| +3V3 | HP 21xx 4.85 V | FPGA VCCO/VCCAUX, HP 21xx logic bias, flash, clock, Ethernet, STM32, SD and support | **1.2134 + 0.500 = 1.7134 A** | **3 A rated**; verify combined transients and thermal headroom |
+| +1V2_FPGA | HP 21xx 4.85 V | FPGA VCCINT | **1.0 A provisional** | 3 A |
 
 ```text
-HP 4.85 V ---> buck with PG ---> +3V3 (all 3.3 V loads)
+HP 21xx 4.85 V ---> buck with PG ---> +3V3 (all 3.3 V loads)
           +--> buck with PG ---> +1V2_FPGA
                PG outputs tied -> RAILS_GOOD -> separate FPGA/MCU reset outputs
 USB VBUS ----> presence detector and USB protection reference only
-HP 4.85 V ---> HP driver circuits and protected pendant +5 V
-HP ±12 V ----> RS-232 transceiver
-HP −2 V -----> receiver input termination
+HP 21xx 4.85 V ---> HP 21xx driver circuits and protected pendant +5 V
+HP 21xx ±12 V ----> RS-232 transceiver
+HP 21xx −2 V -----> receiver input termination
 ```
 
 The shared 3.3 V stage has **1.2866 A** nominal headroom against the 3 A rating.
@@ -79,7 +79,7 @@ voltage as zero: `I = N × V / R`. This overestimates current slightly.
 | **Total shared +3V3** | All 3.3 V loads | **1,713.4 mA ≈ 1.71 A** |
 
 Do not increase the 220 Ω values simply to reduce consumption without
-checking receiver rise time, loading and HP bus timing. At all 43 receivers
+checking receiver rise time, loading and HP 21xx bus timing. At all 43 receivers
 low, the pull-up network alone dissipates **2.13 W**, distributed across the
 resistors: `3.3² / 220 = 49.5 mW` each. Select resistor packages with suitable
 temperature derating; 0603 or 0805 provides more margin than a 62.5 mW 0402.
@@ -88,7 +88,7 @@ Also verify receiver transistor collector/base drive at this load.
 An LDO supplying the shared 1.7134 A rail from 4.85 V would dissipate
 `(4.85 − 3.3) × 1.7134 = 2.66 W`. At assumed 90% buck efficiency, regulator
 loss is about `3.3 × 1.7134 × (1/0.9 − 1) = 0.63 W`. This motivates a buck
-even though the HP has ample input current available. Efficiency here is an
+even though the HP 21xx has ample input current available. Efficiency here is an
 estimate, not a guaranteed value for the final layout.
 
 ## 3. MCU, SD and 1.2 V allowances
@@ -96,7 +96,7 @@ estimate, not a guaranteed value for the final layout.
 Budget **150 mA for STM32**, **300 mA for SD**, and **50 mA for LED/bias/
 other support**, totaling **500 mA at 3.3 V** within the shared rail. Verify
 the chosen card and MAC/DMA operating load. This share draws approximately
-`3.3 × 0.50 / (4.85 × 0.90) = 0.378 A` from HP +5 V; there is no power-OR
+`3.3 × 0.50 / (4.85 × 0.90) = 0.378 A` from HP 21xx +5 V; there is no power-OR
 diode loss. USB supplies none of this load. Check SD hot insertion/inrush
 and simultaneous load steps at the shared regulator and local decoupling.
 
@@ -163,7 +163,7 @@ are itemized in the [BOM](INTEGRATED_BOARD_BOM.csv).
 
 Place the input ceramic/HF bypass directly at VIN–GND, keep the SW/inductor
 loop compact, and connect output returns with short wide copper. Use ground
-planes and thermal copper. Verify HP input transients, SD insertion/inrush,
+planes and thermal copper. Verify HP 21xx input transients, SD insertion/inrush,
 output overshoot, combined load steps and two-rail reset sequencing on the PCB.
 
 ### 3.3 Local MCU and reset supply support
@@ -177,11 +177,11 @@ output of the rail-qualified reset circuit. The reset output isolation must keep
 button/debugger resets from clearing FPGA configuration. Both devices start
 from the same PG qualification; the local MCU RC is not its timing guarantee.
 
-## 4. Direct HP loads and total input estimate
+## 4. Direct HP 21xx loads and total input estimate
 
 The +5 V driver base-bias load is separate from the 3.3 V pull-ups. With a
 provisional 0.4 V Schottky/output clamp, 24 inactive channels draw
-`24 × (4.85 − 0.4) / 220 = 0.485 A` directly from HP +5 V. A 220 Ω resistor
+`24 × (4.85 − 0.4) / 220 = 0.485 A` directly from HP 21xx +5 V. A 220 Ω resistor
 then dissipates about **90 mW**. Use Basic **C17557, 0805, 125 mW at
 70 °C**. The zero-drop 5.0 V case with −1% tolerance is 115 mW. Verify
 actual clamp drop, supply maximum and local temperature against derating.
@@ -191,8 +191,8 @@ review. The TI ACT04 data sheet permits 200 mA continuous package VCC/GND
 current and specifies TTL inputs, but the actual chosen manufacturer's part
 must be checked. [TI ACT04](https://www.ti.com/lit/ds/symlink/sn74act04.pdf).
 
-HP output emitter current adds collector current through each 22 Ω feed
-resistor. Its total depends on the asserted channels and the real HP loads;
+HP 21xx output emitter current adds collector current through each 22 Ω feed
+resistor. Its total depends on the asserted channels and the real HP 21xx loads;
 it is **not included** in the 0.485 A bias figure. Size those resistors and
 the input copper for the resulting load, not just FPGA consumption.
 
@@ -200,7 +200,7 @@ The receiver's 2 kΩ bus-to-−2 V resistors sink, at a 2.5 V high bus level,
 `43 × (2.5 + 2) / 2000 = 96.8 mA` into −2 V; at a 3.3 V bus high it is
 114 mA. Other connected terminations add to that; the separate PON reset
 conditioner is removed.
-Use the existing HP −2 V supply directly.
+Use the existing HP 21xx −2 V supply directly.
 
 Using the allowances above, 90% conversion for shared 3.3 V, 85% for
 1.2 V, and 30 mA RS-232 +5 V current:
@@ -213,13 +213,13 @@ RS-232 logic supply          0.030 A
                             -------
 Estimated subtotal          2.102 A, approximately 2.10 A at 4.85 V
 
-Add HP output collector currents, pendant current, other loads and margin.
+Add HP 21xx output collector currents, pendant current, other loads and margin.
 Individual displayed currents are rounded; subtotal uses unrounded values.
 ```
 
 This is a planning operating envelope, not a measured typical draw or complete
 worst case. The machine's 50 A capacity is sufficient for this scale of load;
-complete the per-card power path/contact/trace/thermal budget when HP output
+complete the per-card power path/contact/trace/thermal budget when HP 21xx output
 and pendant currents are fixed.
 
 ## 5. RS-232 using the available ±12 V
@@ -241,14 +241,14 @@ Allow **50 mA per ±12 V rail for three loaded transmitters plus static current*
 short circuits need their own dissipation check. No ±12 V regulator/charge pump is
 needed. The part's data-rate conditions support considering 115200 baud on a
 short pendant cable; validate the actual cable/load and fit any required slew
-control components. The RS-232 port/pendant and USB DFU all require HP power.
+control components. The RS-232 port/pendant and USB DFU all require HP 21xx power.
 ROM DFU is independent of FPGA configuration, not of board power.
 
 Use **SN74LVC125APWR/C7813** on `+3V3` to translate the four spare
 receiver outputs to 3.3 V logic posts. Expose the two spare TX logic inputs,
 four translated RX outputs, and their RS-232 line sides in the wire-wrap area;
 route line sides to the external/top connector. Add 10 kΩ idle bias on spare
-TX inputs. Keep HP-off power-domain behavior defined for user-patched signals.
+TX inputs. Keep HP 21xx-off power-domain behavior defined for user-patched signals.
 [TI receiver buffer](https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf).
 
 ## 6. Component identities and references
@@ -297,13 +297,13 @@ reassert reset via PE5 high. PHY initialization does not delay FPGA or MCU relea
 
 ## 8. Presence sensing and configuration bias
 
-USB VBUS is **sense-only**. Reuse the former HP-detector NPN circuit for
+USB VBUS is **sense-only**. Reuse the former HP 21xx-detector NPN circuit for
 **PB0 / USB_VBUS_PRESENT_N**: VBUS-to-base **47 kΩ**, base-to-GND **100 kΩ**,
 emitter GND and collector pull-up **10 kΩ to +3V3**. Low means present while
 powered. The proposed NPN is **MMBT2369ALT1G/C94404**. Remove the former
 1.8 kΩ/3.3 kΩ direct PB0 divider and free PA0 for expansion. Check detector
-leakage/saturation and USB-connected/HP-off behavior, including ESD/data paths.
-VBUS must not raise +3V3 or the HP supply; connector protection reference and
+leakage/saturation and behavior with USB connected and the HP 21xx powered off, including ESD/data paths.
+VBUS must not raise +3V3 or the HP 21xx supply; connector protection reference and
 its bypass stay local to VBUS. Application attach detection is active low.
 
 **HSWAPEN/P144 is grounded** to enable FPGA weak pull-ups before configuration;

@@ -44,8 +44,8 @@ def check(netlist, erc):
     counts=Counter()
     for units in byref.values():
         if units[0]['bom_item']: counts[units[0]['bom_item']]+=1
-    for fn,n in [('HP receiver transistors',43),('HP output emitter transistors',24),
-                 ('HP output hex inverters',4),('Independent buck stages',3),
+    for fn,n in [('HP 21xx receiver transistors',43),('HP 21xx output emitter transistors',24),
+                 ('HP 21xx output hex inverters',4),('Independent buck stages',3),
                  ('FPGA supply-pin bypass',21),('MCU VDD pin bypass',6),
                  ('MCU VCAP capacitors',2),('FSMC and AUX disconnect links',21),
                  ('MCU JTAG branch series resistors',3),('3.3V regulator power LEDs',2),

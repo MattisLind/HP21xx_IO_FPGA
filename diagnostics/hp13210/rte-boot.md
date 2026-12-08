@@ -79,5 +79,5 @@ The default runner preserves the reference delays. `--reply-us` is available
 for explicit console timing experiments.
 
 This exercises the Verilog controller with a SystemVerilog disk worker,
-not the STM32 C++ binary, SD card, or physical HP interface. It is not a full
+not the STM32 C++ binary, SD card, or physical HP 21xx interface. It is not a full
 RTE filesystem or write test. No FPGA or STM32 programming is performed.

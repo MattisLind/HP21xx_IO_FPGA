@@ -2,7 +2,7 @@
   (version 20260206)
   (generator "pcbnew")
   (layer "F.Cu")
-  (descr "86 HP backplane gold fingers from prototype on 3.9624 mm pitch. Front odd and back even; pin 1 at high X.")
+  (descr "86 HP 21xx backplane gold fingers from prototype on 3.9624 mm pitch. Front odd and back even; pin 1 at high X.")
   (property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "HP_Backplane_86_Prototype" (at 0 2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (attr smd exclude_from_pos_files exclude_from_bom)

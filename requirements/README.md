@@ -4,14 +4,14 @@ Initial requirements baseline: 2026-10-16.
 
 For the **integrated PCB**, read the [design review](INTEGRATED_BOARD_DESIGN.md),
 revision **0.13, 2026-12-08**. It defines the current component selections and
-pin allocation, four A3 schematic sheets, shared HP power/PG reset, Ethernet,
+pin allocation, four A3 schematic sheets, shared HP 21xx power/PG reset, Ethernet,
 USB-C/SD, RS-232 pendant, SWD-only MCU debug, FPGA JTAG and expansion area.
 All 100 STM32 and 144 FPGA package pins have a high-level **Usage** category.
 With active FSMC and fitted AUX1/AUX2, the MCU has **21 available plus five
 conditional expansion GPIOs**.
 The board uses one shared 50 MHz oscillator/fan-out, selected buck support
 parts, vertical keyed TME ZL231-14PG and ZL231-20PG programming headers
-and one Adam Tech MTJ-885X1 from TME Ethernet jack. HP powers the common +3V3 and
+and one Adam Tech MTJ-885X1 from TME Ethernet jack. HP 21xx powers the common +3V3 and
 +1V2_FPGA rails. USB VBUS is sense-only.
 
 The [edge placement trial](../hardware/integrated/README.md#connector-placement-trial)
@@ -23,7 +23,7 @@ physical fit check.
 The pendant supports dynamic selection of an application and matching FPGA
 gateware from SD. Wire-wrap pads/drills match the prototype at **1.6 mm /
 0.8 mm**. The card pitch is **15.875 mm**, with **12.8 mm maximum component
-height** above the 1.6 mm PCB. Measure startup against HP auto-boot.
+height** above the 1.6 mm PCB. Measure startup against HP 21xx auto-boot.
 
 The loader and application share **`/HP21xx_IO_FPGA.cfg`**. Application settings
 are in the section selected by `name`, e.g. `[hp13210]`. Remaining decisions
@@ -51,11 +51,11 @@ simple LED blink design on the FPGA.
 | Source | Purpose |
 | --- | --- |
 | [Integrated-board design review](INTEGRATED_BOARD_DESIGN.md) | Current new-PCB architecture, reset and pin allocations, boot/recovery plan, and open design decisions. |
-| [Integrated-board power/parts review](INTEGRATED_BOARD_POWER.md) | Shared HP power budget (1.71 A at 3.3 V), two PG bucks, reset qualification, regulator support and component data sheets. |
+| [Integrated-board power/parts review](INTEGRATED_BOARD_POWER.md) | Shared HP 21xx power budget (1.71 A at 3.3 V), two PG bucks, reset qualification, regulator support and component data sheets. |
 | [Integrated-board component list](INTEGRATED_BOARD_BOM.csv) | Selected components and LCSC codes; not yet an assembly BOM with designators. |
 | [STM32 complete package-pin inventory](INTEGRATED_BOARD_STM32_PINS.csv) | Current allocation and Usage categories for all 100 pads, including RMII, DAC and spare/conditional GPIO. |
 | [FPGA complete package-pin inventory](INTEGRATED_BOARD_FPGA_PINS.csv) | All 144 pads, supplies/configuration pins, Usage categories and expansion availability. |
-| [HP 21xx IO bus.xlsx](HP%2021xx%20IO%20bus.xlsx) | HP bus signals, directions, and FPGA pin mapping. |
+| [HP 21xx IO bus.xlsx](HP%2021xx%20IO%20bus.xlsx) | HP 21xx bus signals, directions, and FPGA pin mapping. |
 | [STM32F407VET.xlsx](STM32F407VET.xlsx) | STM32-to-FPGA pin mapping, including the FSMC bus. |
 | [13210-90003 hardware manual](13210-90003_13210A_Disc_Drive_Interface_Kit_May78.pdf) | Original interface theory and schematics; figure 5-2 contains selection, flags and SKF. |
 | [hp13210a.sv](../hp2116_verilog/hp13210a.sv) | Reference implementation of the FPGA-side HP 13210 interface. |
@@ -70,7 +70,7 @@ The initial HP 2100S diagnostic was mistakenly configured for data **15** /
 command **16**. On 2026-10-24 the user corrected this to **data 14 / command 15**,
 both octal. DSN 151302 then reported `E50 UNIT 0 MISSING-PRESENT NONE`, consistent
 with all drives starting not ready and no STM32 disk backend yet. The earlier
-E3 on channel 16 does not establish a command-selection fault. Physical HP bus
+E3 on channel 16 does not establish a command-selection fault. Physical HP 21xx bus
 operation is not fully accepted yet. See the [diagnostic analysis and standalone flag tests](../diagnostics/hp13210/README.md).
 
 ## Hardware and timing
@@ -88,7 +88,7 @@ operation is not fully accepted yet. See the [diagnostic analysis and standalone
   I/O bus as the baseline and model-dependent functions handled explicitly.
   Use the user-reported 200 ns shortest pulse (ten 50 MHz clocks) for initial
   verification. Validate data setup/hold and response delays on hardware.
-- **HW-04:** External HP bus and STM32 signals shall be reviewed for clock-domain
+- **HW-04:** External HP 21xx bus and STM32 signals shall be reviewed for clock-domain
   crossings. Asynchronous single-bit controls shall use suitable synchronization
   where needed; two-stage flip-flop synchronizers are an initial candidate.
   Multi-bit data shall be captured coherently using the bus protocol and its
@@ -130,7 +130,7 @@ operation is not fully accepted yet. See the [diagnostic analysis and standalone
   Simulation-only disk-image and STM32 model code shall inform the firmware
   behavior rather than become FPGA implementation logic.
 - **IF-05:** The next milestone shall port the reference HP13210 controller
-  into local Verilog-2001 sources for ISE 14.7 at 50 MHz. First validate HP
+  into local Verilog-2001 sources for ISE 14.7 at 50 MHz. First validate HP 21xx
   flags, control, skip, priority/interrupt, and register/data handling with no
   STM32 firmware. Keep the backend interface and register map for later work.
   The user reports the reference passes disk diagnostics and boots RTE II in
@@ -148,12 +148,12 @@ TRACE reports zero timing errors. A subsequent located, FPGA-only carrier
 image with the backend disabled and a 2 Hz heartbeat was built, programmed into
 SPI flash, verified twice, and reloaded on 2026-10-17. The previous blink image
 was backed up first. The user confirmed the 2 Hz heartbeat after power cycling,
-resolving Q-05. Physical HP bus validation remains pending.
+resolving Q-05. Physical HP 21xx bus validation remains pending.
 
 On 2026-10-18, the user reported the FSMC interface wire-wrapped and five
 4.7 kΩ SIL pull-up networks ordered for the driver inputs. The current FPGA
 sources enable the 19 FSMC pins, add a 16-bit transport scratchpad at AD `0xE`
-(STM32 CPU address `0x6000001C`), and correct physical HP receiver/driver
+(STM32 CPU address `0x6000001C`), and correct physical HP 21xx receiver/driver
 inversion. Both programming dongles are disconnected; programming is explicitly
 deferred at that time. On 2026-10-23, the user confirmed the latest image works
 in SRAM, then it was programmed into SPI flash and verified twice following a
@@ -190,7 +190,7 @@ See [STM32 build and test instructions](../firmware/stm32/README.md).
 The implementation, example configuration, dependency versions and current
 validation limits are in the [STM32 disk-backend guide](../firmware/stm32-disk/README.md).
 
-- **HW-LED-01 (2026-10-19):** Either assigned HP select code shall trigger a
+- **HW-LED-01 (2026-10-19):** Either assigned HP 21xx select code shall trigger a
   100 ms pulse on P143. A new selection during a pulse shall share that pulse
   without extending it. With no selection activity, generate the same 100 ms
   pulse every two seconds; every selection restarts the idle interval,
@@ -276,7 +276,7 @@ complete; the build, SRAM download, and visible blink are verified.
 - **BL-01:** Create a minimal, self-contained FPGA design that derives a
   visible, documented LED blink rate from the 50 MHz board clock. It shall
   have a defined initial state and require no STM32 firmware, SD card, or
-  HP bus transactions. The initial implementation shall blink at 1 Hz, with
+  HP 21xx bus transactions. The initial implementation shall blink at 1 Hz, with
   0.5 seconds on and 0.5 seconds off.
 - **BL-02:** Confirm the complete FPGA part designation, clock pin, LED pin,
   LED polarity, and relevant I/O voltage before assigning the blink design's
@@ -308,7 +308,7 @@ pulled up.
   The user confirms the 50 MHz clock on package P56
   and 3.3 V LVCMOS I/O (`LVCMOS33`). The observed blink confirms the LED on P143;
   its electrical polarity has not been established by this blink test.
-  P57 is now assigned to HP IOB4 output and P58 to HP IOB12 output. Use P143
+  P57 is now assigned to HP 21xx IOB4 output and P58 to HP 21xx IOB12 output. Use P143
   for the LED; P57 is no longer an LED fallback.
 - Persistent boot: W25Q16JV identity `EF 40 15` and QE=1 are verified. The
   carrier-specific JTAG-to-SPI bridge passed implementation and actual flash
@@ -316,12 +316,12 @@ pulled up.
   blink boot image was written and verified twice. A reload command was sent.
   The user confirmed blinking after a power cycle without a download on
   2026-10-17. Q-02 is resolved and the persistent blink milestone is complete.
-- HP bus spreadsheet updated on 2026-10-17: output `IOB4` at connector pin 42
+- HP 21xx bus spreadsheet updated on 2026-10-17: output `IOB4` at connector pin 42
   now uses P57; output `IOB12` at connector pin 57 moves from flash CCLK P70
-  to P58. The STM32 sheet reserves those pins for the HP outputs. `RUN`
+  to P58. The STM32 sheet reserves those pins for the HP 21xx outputs. `RUN`
   intentionally uses P139 for receive and P138 for drive on the same bus pin;
   drive remains inactive initially. EDT is corrected to an input on P123,
-  matching the computer/DCPC-to-interface direction. HP bus pin 62 connects
+  matching the computer/DCPC-to-interface direction. HP 21xx bus pin 62 connects
   through receiver B5RI1 to FPGA P123; the former A4DO5 driver is spare.
   The SPI flash image was updated on 2026-10-23 and includes this correction.
   Variant-specific
@@ -329,11 +329,11 @@ pulled up.
 - STM32 spreadsheet: corrected `FSMC_NL`/NADV naming; interrupt and DMA request
   are deferred. No external NE connection is planned for the single device.
   Unlike the interrupt-driven reference testbench, initial firmware will poll.
-- Physical HP bus polarity and timing, FSMC timing, and the synchronization
+- Physical HP 21xx bus polarity and timing, FSMC timing, and the synchronization
   strategy needed to preserve both interfaces' behavior at 50 MHz.
   Receiver and driver inversion is confirmed; the external schematic's
   5 V pull-ups at driver DI inputs were a user-confirmed design error and have
   been removed. Five 4.7 kΩ SIL networks are on order to provide 3.3 V pull-ups;
-  fitting and electrical verification remain pending before HP connection.
+  fitting and electrical verification remain pending before HP 21xx connection.
 - SD-card connection and storage format, followed by the detailed firmware
   scope and acceptance tests for the complete disk interface.

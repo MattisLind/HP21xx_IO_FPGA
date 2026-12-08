@@ -30,7 +30,7 @@ release. Through-hole components are sourced from **TME**; surface-mount parts
 use **JLCPCB/LCSC** where matched. All installed components must
 remain within the **12.8 mm** envelope.
 
-The [HP bus workbook](HP%2021xx%20IO%20bus.xlsx) and
+The [HP 21xx bus workbook](HP%2021xx%20IO%20bus.xlsx) and
 [STM32 workbook](STM32F407VET.xlsx) provide signal-allocation references.
 The [prototype KiCad board](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad_pcb)
 provides the board outline and card-edge geometry for layout.
@@ -66,7 +66,7 @@ HP 13210/7900 disk emulation is the first application, not the hardware's scope.
 | Storage | Full-size SD, four-bit SDIO; **PC7 card present**, **PB1 write protect**. |
 | USB | **HRO TYPE-C-31-M-12/C165948**, supplied and soldered by JLCPCB, with **USBLC6-2SC6, C21713975** protection, for USB communications and factory-ROM DFU. VBUS detection required. |
 | Pendant | **4P4C**, TME-sourced **Molex 95501-2441** or **Adam Tech MTJ-445X1**. Reuse the `stm32pendant` interface and MPSI host contact assignment. MCU **PA9/PA10 USART1** also supports debugging. |
-| HP electrical interface | Reuse the receiver/driver circuits from [HP21xxReceiverDriver][receiver-repo], incorporating its corrected 3.3 V driver-input bias. |
+| HP 21xx electrical interface | Reuse the receiver/driver circuits from [HP21xxReceiverDriver][receiver-repo], incorporating its corrected 3.3 V driver-input bias. |
 | Startup/reset | Both regulator POWER GOOD outputs qualify FPGA PROGRAM_B and MCU NRST through separate reset branches. A button should reset the MCU branch. |
 | FPGA management | STM32 PC0/PE2/PC2/PC3 connect to FPGA TCK/TMS/TDI/TDO; PE3 reads DONE. A local 14-pin FPGA JTAG connector supports an external dongle. |
 | DEV mode | A jumper indicates external FPGA development: the STM32 loader must perform **no FPGA JTAG activity at all**. Applications must honor the same ownership state. |
@@ -75,15 +75,15 @@ HP 13210/7900 disk emulation is the first application, not the hardware's scope.
 | Expansion | Expose unused FPGA and STM32 GPIO and reusable FSMC at wire-wrap posts. Route a selected subset to a **34-pin keyed ribbon header with retaining/ejector latches**, replacing the 48-contact I/O edge connection. Use buffered outputs on shared configuration nets and conditional inputs on M0/M1. FPGA TAP pins remain dedicated. |
 | Ethernet | STM32 RMII → LAN8720A → Pulse H1102NLT external magnetics → Adam Tech MTJ-885X1 8P8C from TME. |
 | Mechanical height | **5/8 inch (15.875 mm ≈ 15.9 mm) card pitch**, **1.6 mm PCB**; allow **at most 12.8 mm above the component-side PCB surface**, accounting for the adjacent card's solder-side leads. |
-| Power | HP supplies all board power: one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP terminations; +28 V unused. |
+| Power | HP 21xx supplies all board power: one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP 21xx terminations; +28 V unused. |
 | Access and indication | From one extractor to the other: **RJ45 → 4P4C → SD → latched 34-pin header → USB-C**. USB-C remains beside the right extractor, nearest the opposite extractor. Set six SMT status LEDs back behind the 34-pin header with visible sight lines. Retain vertical keyed IDC14/IDC20 programming headers from TME. A seated SD card must fit inside the PCB perimeter. |
-| Schematic organization | Four **A3** sheets: FPGA; STM32 and its peripherals; HP connector/receivers/drivers; top connector/expansion/wire-wrap. |
+| Schematic organization | Four **A3** sheets: FPGA; STM32 and its peripherals; HP 21xx connector/receivers/drivers; top connector/expansion/wire-wrap. |
 
 ## 2. High-level architecture
 
 ```mermaid
 flowchart LR
-    HP[HP 21xx backplane] <--> IO[HP receivers and drivers]
+    HP[HP 21xx backplane] <--> IO[HP 21xx receivers and drivers]
     IO <--> FPGA[XC6SLX9\n50 MHz and status LED]
     FPGA <--> FSMC[16-bit multiplexed FSMC]
     FSMC <--> MCU[STM32F407]
@@ -110,22 +110,22 @@ flowchart LR
 The FPGA implements bus timing and peripheral-specific logic; STM32 firmware
 implements higher-level behavior and SD storage. Retain the existing FSMC
 transport for compatibility. A selected application and FPGA design must agree
-on their register protocol before the application starts servicing the HP bus.
+on their register protocol before the application starts servicing the HP 21xx bus.
 An application that does not use STM32 transport may instead leave the complete
 MCU FSMC connection in high impedance and use those FPGA pins for expansion.
 
 The prototype host is an HP 2100S with 32K words and disk select codes **14/15
 octal**. Those are the disk application's present configuration, not a
-restriction on future platform applications. HP-model-dependent signals such
+restriction on future platform applications. HP 21xx-model-dependent signals such
 as RUN, BIOS/BIOI/BIOO and SFSB require explicit profile support.
 
 **Four-sheet A3 KiCad organization**
 
 | Sheet | Contents and circuit ownership |
 | --- | --- |
-| **1. FPGA** | XC6SLX9-2TQG144C, shared 50 MHz oscillator/fan-out, SPI configuration flash, buffered P61 activity LED, mode/HSWAPEN/SUSPEND straps, INIT_B/DONE access, FPGA JTAG connector and both shared supply regulators/PG qualification and FPGA decoupling. FPGA ends of HP/FSMC/expansion nets are here. |
+| **1. FPGA** | XC6SLX9-2TQG144C, shared 50 MHz oscillator/fan-out, SPI configuration flash, buffered P61 activity LED, mode/HSWAPEN/SUSPEND straps, INIT_B/DONE access, FPGA JTAG connector and both shared supply regulators/PG qualification and FPGA decoupling. FPGA ends of HP 21xx/FSMC/expansion nets are here. |
 | **2. STM32** | STM32F407VGT6, independent 8 MHz crystal, USB-C/protection, full-size SD with PC7 CD and PB1 WP, RS-232/4P4C, Ethernet PHY/RJ45-magnetics and reference-clock receiver, MCU LED, SWD/BOOT0/DEV/reset and VBUS sensing. Shared +3V3 enters from sheet 1; MCU JTAG/FSMC ends and the isolated MCU reset output are here. |
-| **3. HP interface** | HP edge connector, all 43 receivers and 24 drivers, their bias/termination networks, HP rail entry and the PON protocol receiver. |
+| **3. HP 21xx interface** | HP 21xx edge connector, all 43 receivers and 24 drivers, their bias/termination networks, HP 21xx rail entry and the PON protocol receiver. |
 | **4. Expansion** | Top connector, uncommitted FPGA pins, spare RS-232 channels, reusable FSMC nets, optional link/driver provisions, and small wire-wrap area with labelled supply/ground access. |
 
 Keep SD, USB, RS-232 and their support on the STM32 sheet, as requested;
@@ -151,15 +151,15 @@ The MCU-to-FPGA JTAG, FSMC and DONE links belong in the device sections.
 
 | External entity | Module connection | Purpose / detailed section |
 | --- | --- | --- |
-| HP 21xx computer | 86-contact HP card edge; bus receivers/drivers and supply entry | Peripheral interface to the computer; 3.2.5 and Appendix A |
+| HP 21xx computer | 86-contact HP 21xx card edge; bus receivers/drivers and supply entry | Peripheral interface to the computer; 3.2.5 and Appendix A |
 | Ethernet LAN | RJ45 10/100BASE-TX, transformer isolated; no PoE | Network access for supported applications; 3.3.8 |
-| USB host computer | USB-C, USB 2.0 full-speed device and VBUS sense | Communications and MCU DFU while HP-powered; 3.3.1/3.3.3 |
+| USB host computer | USB-C, USB 2.0 full-speed device and VBUS sense | Communications and MCU DFU while powered by the HP 21xx; 3.3.1/3.3.3 |
 | Removable full-size SD card | SD socket with mechanical present/write-protect switches | Platform profiles, images and application data; 3.3.4 |
 | External control/debug pendant | 4P4C: protected +5 V, GND, RS-232 TX/RX, compatible with `stm32pendant` | UI/buttons and serial debugging; 3.3.5 |
 | Experimental circuitry / external peripheral | Latched 34-pin ribbon header for selected external signals; wire-wrap posts for available FPGA/MCU signals and labelled supply/ground | Application-specific extension; 3.2.4/3.2.6/3.3.9 |
 | External service/programming tools | Vertical keyed 14-pin 2.54 mm FPGA and 20-pin 2.54 mm ST-LINK/SWD headers, subject to mated clearance | External maintenance access; 3.2.3.2 and 3.4 |
 
-HP machine capacity is reported as **4.85 V / 50 A** and **−2 V / 15 A**.
+HP 21xx machine capacity is reported as **4.85 V / 50 A** and **−2 V / 15 A**.
 The board may also use ±12 V for RS-232 and future analog conditioning;
 +28 V is unused. Per-slot contact/copper current and pendant allowance remain
 to be checked. USB host operation/USB PD and Ethernet PoE are not requested.
@@ -178,8 +178,8 @@ The [configuration guide][ug380], [electrical data sheet][ds162] and installed
 
 #### 3.2.1 Power / regulators
 
-Use **two buck stages from HP 4.85 V nominal, or 4.5 V on the HP 2116**. All 3.3 V devices share **+3V3**:
-FPGA VCCAUX/VCCO, HP receiver/driver logic bias, flash, clock, STM32, SD and
+Use **two buck stages from HP 21xx 4.85 V nominal, or 4.5 V on the HP 2116**. All 3.3 V devices share **+3V3**:
+FPGA VCCAUX/VCCO, HP 21xx receiver/driver logic bias, flash, clock, STM32, SD and
 Ethernet. The second rail, **+1V2_FPGA**, supplies FPGA VCCINT only. Local
 filtering and decoupling remain necessary, including the MCU analog branch.
 
@@ -195,7 +195,7 @@ For each stage fit **1 µH**, **10 µF input** plus **100 nF**, **22 µF
 output**, an EN-to-VIN link and a feedback divider. Use 330 kΩ / 73.2 kΩ
 for 3.305 V and 100 kΩ / 100 kΩ for 1.200 V. Validate thermal performance,
 input excursions and effective output capacitance with both stages loaded.
-The estimated 4.85 V input subtotal is **2.10 A** before direct HP output
+The estimated 4.85 V input subtotal is **2.10 A** before direct HP 21xx output
 and pendant loads. [Power calculation](INTEGRATED_BOARD_POWER.md) · [TI data sheet][buck].
 
 #### 3.2.2 Clock generator
@@ -229,7 +229,7 @@ The FPGA and Ethernet require 50 MHz clock signals but do not require two
 oscillators. The shared clock remains independent of FPGA gateware. FPGA
 **CCLK/P70** is a separate configuration clock. STM32 retains its **8 MHz
 crystal** for CPU/USB clocks and ROM recovery; it does not depend on
-the HP-powered 50 MHz source to boot.
+the 50 MHz source powered by the HP 21xx to boot.
 
 #### 3.2.3 FPGA configuration
 
@@ -257,7 +257,7 @@ configuration errors and completion, including passive checks in DEV mode.
 | STM32-only reset button | FPGA configuration and its configured I/O behavior continue. |
 
 HSWAPEN low supplies useful default highs, but its weak pulls do not replace
-the **220 Ω receiver pull-ups**, **2 kΩ HP driver-input pull-ups**, or defined
+the **220 Ω receiver pull-ups**, **2 kΩ HP 21xx driver-input pull-ups**, or defined
 post-configuration FSMC/flash bias. Keep external bias where electrical loading
 or inactive-state requirements need it. [UG380, table 5-2 and initialization][ug380].
 
@@ -321,7 +321,7 @@ expansion load. [AMD configuration guide][ug380].
 Use SPI x4 with a **20 MHz actual CCLK target**. Start qualification with
 ISE `ConfigRate:22`, the nearby nominal setting, and measure the frequency
 and timing on hardware. Check the fastest oscillator corner against FPGA setup
-and the flash output delay and the slowest corner against HP auto-boot.
+and the flash output delay and the slowest corner against HP 21xx auto-boot.
 [Existing prototype flash workflow](../toolchain/FLASH.md).
 
 ##### 3.2.3.2 JTAG to STM32 and local 14-pin connector
@@ -364,7 +364,7 @@ dongle disconnected. PROGRAM_B and DONE also remain dedicated. TDO drives scan d
 exchange data through the BSCAN primitive while the TAP is active. GPIO
 expansion uses the separate configuration and spare I/O pins. Keep HSWAPEN
 grounded to preserve pre-configuration I/O bias. The configuration pins
-used for AUX or HP functions follow their existing release constraints.
+used for AUX or HP 21xx functions follow their existing release constraints.
 
 **100–220 Ω series footprints** go in the three MCU output branches,
 not in a way that isolates the dongle from the FPGA. Bias the FPGA-side JTAG
@@ -372,7 +372,7 @@ nets deliberately; MCU idle settings remain input/no pull. Series resistors
 do not replace programmer ownership: fit DEV before external programming.
 
 DONE's external pull-up belongs on shared `+3V3`; PE3 is input-only.
-Claim JTAG only with valid HP-derived board power and DEV absent.
+Claim JTAG only with valid HP 21xx-derived board power and DEV absent.
 The DEV contract is specified in **3.3.6**. JPROGRAM supports FPGA reload
 without disturbing the common rail qualifier or MCU reset branch.
 
@@ -447,7 +447,7 @@ literally. Retain the actual electrical topology unless a change is reviewed:
 source's MMBT2369A/diode/resistor networks.
 
 Both receiver and driver invert voltage. A high FPGA driver-input level is the
-inactive HP output condition. Provide external **3.3 V** driver-input bias so
+inactive HP 21xx output condition. Provide external **3.3 V** driver-input bias so
 outputs remain inactive before configuration and during JTAG bridge loading.
 Use **2 kΩ** for these driver-input pull-ups and verify loading and inactive
 levels in the completed circuit.
@@ -460,15 +460,15 @@ At 5.0 V across the resistor and −1% resistance the bound is **115 mW**.
 Check actual voltage and local temperature, including resistor derating.
 [JLCPCB resistor](https://jlcpcb.com/partdetail/18245-0805W8F2200T5E/C17557).
 
-HP backplane signals are emitter-follower driven with pulls toward -2 V;
+HP 21xx backplane signals are emitter-follower driven with pulls toward -2 V;
 neither the inactive low nor the active high is an ordinary push-pull 3.3 V
 logic output. Account for receiver current, termination and propagation delay.
-[HP interfacing guide, sections 5-8/5-9][hp-io]
+[HP 21xx interfacing guide, sections 5-8/5-9][hp-io]
 
 Provide **43 receiver channels and 24 driver channels**, including separate
 RUN receive/drive paths. Appendix A and the pin table give the allocation.
 
-The initial timing reference remains the user-reported 200 ns shortest HP
+The initial timing reference remains the user-reported 200 ns shortest HP 21xx
 pulse, ten cycles at 50 MHz. Validate propagation, setup/hold and dissipation on the integrated PCB.
 
 #### 3.2.6 Uncommitted pins and wire-wrap area
@@ -491,16 +491,16 @@ RS-232 access as well. Count shared AUX1/AUX2 once.
 
 Area dimensions, numbered external/top-connector allocation and post part
 remain layout choices. The spare RS-232 line side reaches this external I/O
-connector; keep it distinct from 3.3 V GPIO posts and HP backplane signals.
+connector; keep it distinct from 3.3 V GPIO posts and HP 21xx backplane signals.
 
 #### 3.2.7 Rail-qualified reset and early configuration
 
-**Release startup from regulator POWER GOOD, independently of HP PON.** Both
-bucks start from HP +5 V without waiting for PON, MCU firmware, SD or FPGA DONE.
-Keep the PON receiver on HP contact 66 → FPGA P119 for bus protocol behavior.
+**Release startup from regulator POWER GOOD, independently of HP 21xx PON.** Both
+bucks start from HP 21xx +5 V without waiting for PON, MCU firmware, SD or FPGA DONE.
+Keep the PON receiver on HP 21xx contact 66 → FPGA P119 for bus protocol behavior.
 PON shall not drive PROGRAM_B, NRST, regulator EN or the rail qualifier.
 Local PG qualifies the regulated logic rails only; it does not establish that
-raw HP +5 V, −2 V and ±12 V have reached their final values. Keep HP service
+raw HP 21xx +5 V, −2 V and ±12 V have reached their final values. Keep HP 21xx service
 and direct-rail peripheral outputs in their defined inactive state during
 the supply ramp and received PON/reset condition, while allowing FPGA/MCU
 startup to proceed. Verify these states through partial power and collapse.
@@ -530,22 +530,22 @@ so include retained rail charge in the rapid-cycle tests.
 
 | Event | Required behavior |
 | --- | --- |
-| HP powers up; PON still asserted | Both rails qualify; FPGA begins SPI boot and MCU starts independently of PON. HP bus state still follows the received protocol signals. |
-| Either regulated rail fails | Assert both reset branches and ensure inactive HP outputs through collapse/recovery. |
-| PON changes with valid rails | Handle as an HP bus event; preserve configuration and MCU execution. |
+| HP 21xx powers up; PON still asserted | Both rails qualify; FPGA begins SPI boot and MCU starts independently of PON. HP 21xx bus state still follows the received protocol signals. |
+| Either regulated rail fails | Assert both reset branches and ensure inactive HP 21xx outputs through collapse/recovery. |
+| PON changes with valid rails | Handle as an HP 21xx bus event; preserve configuration and MCU execution. |
 | MCU reset button / SWD / MCU NRST | Reset MCU only; FPGA remains configured. |
 | JTAG JPROGRAM | Reconfigure FPGA only; common qualifier and MCU keep running. |
-| USB connected, HP off | Board stays unpowered; USB sense/protection/data paths must not feed +3V3 or HP. |
+| USB connected, HP 21xx off | Board stays unpowered; USB sense/protection/data paths must not feed +3V3 or HP 21xx. |
 
 **Auto-boot timing is a required acceptance measurement.** On 2026-11-24 the
 user reported roughly **100 ms minimum from system power-good to PON**, possibly
 model-dependent; no measured bound to the first auto-boot access is available.
-The board's 1.2 V/3.3 V rails may qualify earlier during the HP supply rise.
+The board's 1.2 V/3.3 V rails may qualify earlier during the HP 21xx supply rise.
 Treat this as expected lead time to measure, not a guaranteed 100 ms deadline
-or a documented minimum for every HP model. Earlier release
+or a documented minimum for every HP 21xx model. Earlier release
 removes the PON-dependent delay but does not prove the board is ready in time.
-Capture HP +5 V, both rails, RAILS_GOOD, PROGRAM_B, INIT_B, DONE, NRST, PON,
-first HP boot access and backend-ready indication. Budget regulator ramp,
+Capture HP 21xx +5 V, both rails, RAILS_GOOD, PROGRAM_B, INIT_B, DONE, NRST, PON,
+first HP 21xx boot access and backend-ready indication. Budget regulator ramp,
 qualification, FPGA initialization/SPI loading/startup and MCU loader/SD/media
 initialization; both paths must finish before the host needs the peripheral.
 At **20 MHz actual CCLK** the reference **340,604-byte** payload takes
@@ -564,7 +564,7 @@ See H04, S02 and S06.
 
 This table accounts for **all 144 TQG144 pins**, using the installed Xilinx
 `xc6slx9_tqg144.bsd`, the workbooks and the current controller pin-map reader.
-The HP and 19-wire transport assignments are listed explicitly below.
+The HP 21xx and 19-wire transport assignments are listed explicitly below.
 TMS connects to STM32 PE2; DONE connects to STM32 PE3.
 **Usage** groups pins by their board function. Direction is relative to the FPGA.
 `Conditional` means a connected MCU or
@@ -576,64 +576,64 @@ Machine-readable allocation and detailed notes:
 
 | Pad | Pin | Usage | Function / connection | Direction | Expansion |
 | --- | --- | --- | --- | --- | --- |
-| 1 | IO_P1 | HP-BUS | HP IOB2 TX; HP contact 41 | O | No |
-| 2 | IO_P2 | HP-BUS | HP IOB1 TX; HP contact 38 | O | No |
+| 1 | IO_P1 | HP-BUS | HP 21xx IOB2 TX; HP 21xx contact 41 | O | No |
+| 2 | IO_P2 | HP-BUS | HP 21xx IOB1 TX; HP 21xx contact 38 | O | No |
 | 3 | GND | POWER | GND | Power | No |
 | 4 | VCCO_3 | POWER | +3V3 | Power | No |
-| 5 | IO_P5 | HP-BUS | HP SCM_H; HP contact 37 | I | No |
-| 6 | IO_P6 | HP-BUS | HP IOB0 TX; HP contact 35 | O | No |
-| 7 | IO_P7 | HP-BUS | HP SCL_H; HP contact 34 | I | No |
-| 8 | IO_P8 | HP-BUS | HP IRQH; HP contact 33 | O | No |
-| 9 | IO_P9 | HP-BUS | HP SIR; HP contact 32 | I | No |
-| 10 | IO_P10 | HP-BUS | HP IOB10 RX; HP contact 31 | I | No |
-| 11 | IO_P11 | HP-BUS | HP IOB2 RX; HP contact 30 | I | No |
-| 12 | IO_P12 | HP-BUS | HP IOB1 RX; HP contact 29 | I | No |
+| 5 | IO_P5 | HP-BUS | HP 21xx SCM_H; HP 21xx contact 37 | I | No |
+| 6 | IO_P6 | HP-BUS | HP 21xx IOB0 TX; HP 21xx contact 35 | O | No |
+| 7 | IO_P7 | HP-BUS | HP 21xx SCL_H; HP 21xx contact 34 | I | No |
+| 8 | IO_P8 | HP-BUS | HP 21xx IRQH; HP 21xx contact 33 | O | No |
+| 9 | IO_P9 | HP-BUS | HP 21xx SIR; HP 21xx contact 32 | I | No |
+| 10 | IO_P10 | HP-BUS | HP 21xx IOB10 RX; HP 21xx contact 31 | I | No |
+| 11 | IO_P11 | HP-BUS | HP 21xx IOB2 RX; HP 21xx contact 30 | I | No |
+| 12 | IO_P12 | HP-BUS | HP 21xx IOB1 RX; HP 21xx contact 29 | I | No |
 | 13 | GND | POWER | GND | Power | No |
-| 14 | IO_P14 | HP-BUS | HP IOB9 RX; HP contact 28 | I | No |
-| 15 | IO_P15 | HP-BUS | HP IOB8 RX; HP contact 27 | I | No |
-| 16 | IO_P16 | HP-BUS | HP IOB0 RX; HP contact 26 | I | No |
-| 17 | IO_P17 | HP-BUS | HP SFS; HP contact 25 | I | No |
+| 14 | IO_P14 | HP-BUS | HP 21xx IOB9 RX; HP 21xx contact 28 | I | No |
+| 15 | IO_P15 | HP-BUS | HP 21xx IOB8 RX; HP 21xx contact 27 | I | No |
+| 16 | IO_P16 | HP-BUS | HP 21xx IOB0 RX; HP 21xx contact 26 | I | No |
+| 17 | IO_P17 | HP-BUS | HP 21xx SFS; HP 21xx contact 25 | I | No |
 | 18 | VCCO_3 | POWER | +3V3 | Power | No |
 | 19 | VCCINT | POWER | +1V2_FPGA | Power | No |
 | 20 | VCCAUX | POWER | +3V3 | Power | No |
-| 21 | IO_P21 | HP-BUS | HP IOI; HP contact 24 | I | No |
-| 22 | IO_P22 | HP-BUS | HP PRH; HP contact 23 | I | No |
-| 23 | IO_P23 | HP-BUS | HP STC; HP contact 22 | I | No |
-| 24 | IO_P24 | HP-BUS | HP CLC; HP contact 21 | I | No |
+| 21 | IO_P21 | HP-BUS | HP 21xx IOI; HP 21xx contact 24 | I | No |
+| 22 | IO_P22 | HP-BUS | HP 21xx PRH; HP 21xx contact 23 | I | No |
+| 23 | IO_P23 | HP-BUS | HP 21xx STC; HP 21xx contact 22 | I | No |
+| 24 | IO_P24 | HP-BUS | HP 21xx CLC; HP 21xx contact 21 | I | No |
 | 25 | GND | POWER | GND | Power | No |
-| 26 | IO_P26 | HP-BUS | HP IOO; HP contact 20 | I | No |
-| 27 | IO_P27 | HP-BUS | HP SRQ; HP contact 19 | O | No |
+| 26 | IO_P26 | HP-BUS | HP 21xx IOO; HP 21xx contact 20 | I | No |
+| 27 | IO_P27 | HP-BUS | HP 21xx SRQ; HP 21xx contact 19 | O | No |
 | 28 | VCCINT | POWER | +1V2_FPGA | Power | No |
-| 29 | IO_P29 | HP-BUS | HP IOB16_OR_BIOS_N; HP contact 18 | I | No |
-| 30 | IO_P30 | HP-BUS | HP POPIO; HP contact 17 | I | No |
+| 29 | IO_P29 | HP-BUS | HP 21xx IOB16_OR_BIOS_N; HP 21xx contact 18 | I | No |
+| 30 | IO_P30 | HP-BUS | HP 21xx POPIO; HP 21xx contact 17 | I | No |
 | 31 | VCCO_3 | POWER | +3V3 | Power | No |
-| 32 | IO_P32 | HP-BUS | HP SCL_L; HP contact 16 | I | No |
-| 33 | IO_P33 | HP-BUS | HP IOG; HP contact 15 | I | No |
-| 34 | IO_P34 | HP-BUS | HP SCM_L; HP contact 14 | I | No |
-| 35 | IO_P35 | HP-BUS | HP CRS; HP contact 13 | I | No |
+| 32 | IO_P32 | HP-BUS | HP 21xx SCL_L; HP 21xx contact 16 | I | No |
+| 33 | IO_P33 | HP-BUS | HP 21xx IOG; HP 21xx contact 15 | I | No |
+| 34 | IO_P34 | HP-BUS | HP 21xx SCM_L; HP 21xx contact 14 | I | No |
+| 35 | IO_P35 | HP-BUS | HP 21xx CRS; HP 21xx contact 13 | I | No |
 | 36 | VCCAUX | POWER | +3V3 | Power | No |
 | 37 | PROGRAM_B | CONFIGURATION | Rail-qualified FPGA reset branch | I | No |
 | 38 | CSO_B | CONFIGURATION | Flash /CS pin1 | O | No |
 | 39 | INIT_B | CONFIGURATION | INIT_B status and conditional buffered output | I / O | Conditional |
-| 40 | IO_P40 | HP-BUS | HP SKF; HP contact 12 | O | No |
-| 41 | IO_P41 | HP-BUS | HP T3; HP contact 11 | I | No |
+| 40 | IO_P40 | HP-BUS | HP 21xx SKF; HP 21xx contact 12 | O | No |
+| 41 | IO_P41 | HP-BUS | HP 21xx T3; HP 21xx contact 11 | I | No |
 | 42 | VCCO_2 | POWER | +3V3 | Power | No |
-| 43 | IO_P43 | HP-BUS | HP IAK; HP contact 10 | I | No |
-| 44 | IO_P44 | HP-BUS | HP STF; HP contact 9 | I | No |
-| 45 | IO_P45 | HP-BUS | HP IEN; HP contact 8 | I | No |
-| 46 | IO_P46 | HP-BUS | HP CLF; HP contact 7 | I | No |
-| 47 | IO_P47 | HP-BUS | HP IRQL; HP contact 6 | O | No |
-| 48 | IO_P48 | HP-BUS | HP SFC; HP contact 5 | I | No |
+| 43 | IO_P43 | HP-BUS | HP 21xx IAK; HP 21xx contact 10 | I | No |
+| 44 | IO_P44 | HP-BUS | HP 21xx STF; HP 21xx contact 9 | I | No |
+| 45 | IO_P45 | HP-BUS | HP 21xx IEN; HP 21xx contact 8 | I | No |
+| 46 | IO_P46 | HP-BUS | HP 21xx CLF; HP 21xx contact 7 | I | No |
+| 47 | IO_P47 | HP-BUS | HP 21xx IRQL; HP 21xx contact 6 | O | No |
+| 48 | IO_P48 | HP-BUS | HP 21xx SFC; HP 21xx contact 5 | I | No |
 | 49 | GND | POWER | GND | Power | No |
-| 50 | IO_P50 | HP-BUS | HP FLGL; HP contact 4 | O | No |
-| 51 | IO_P51 | HP-BUS | HP PRL; HP contact 3 | O | No |
+| 50 | IO_P50 | HP-BUS | HP 21xx FLGL; HP 21xx contact 4 | O | No |
+| 51 | IO_P51 | HP-BUS | HP 21xx PRL; HP 21xx contact 3 | O | No |
 | 52 | VCCINT | POWER | +1V2_FPGA | Power | No |
 | 53 | VCCAUX | POWER | +3V3 | Power | No |
 | 54 | GND | POWER | GND | Power | No |
-| 55 | IO_P55 | HP-BUS | HP IOB9 TX; HP contact 56 | O | No |
+| 55 | IO_P55 | HP-BUS | HP 21xx IOB9 TX; HP 21xx contact 56 | O | No |
 | 56 | IO_P56 | OTHER | Shared 50MHz reference from CDCLVC1104 Y0 | I | No |
-| 57 | IO_P57 | HP-BUS | HP IOB4 TX; HP contact 42 | O | No |
-| 58 | IO_P58 | HP-BUS | HP IOB12 TX; HP contact 57 | O | No |
+| 57 | IO_P57 | HP-BUS | HP 21xx IOB4 TX; HP 21xx contact 42 | O | No |
+| 58 | IO_P58 | HP-BUS | HP 21xx IOB12 TX; HP 21xx contact 57 | O | No |
 | 59 | IO_P59 | FPGA-CONTROL | CFG_GPIO_EN for buffered expansion | O | No |
 | 60 | M1 | CONFIGURATION | M1 10 kΩ to GND; conditional GPIO input | I | Conditional |
 | 61 | IO_P61 | CONFIGURATION | Flash IO3; LED and conditional buffered output | I/O | Conditional |
@@ -676,48 +676,48 @@ Machine-readable allocation and detailed notes:
 | 98 | IO_P98 | FPGA-FSMC | FSMC_AD2 ↔ STM32 PD0 | I/O | Conditional |
 | 99 | IO_P99 | FPGA-FSMC | FSMC_AD1 ↔ STM32 PD15 | I/O | Conditional |
 | 100 | IO_P100 | FPGA-FSMC | FSMC_AD0 ↔ STM32 PD14 | I/O | Conditional |
-| 101 | IO_P101 | HP-BUS | HP IOB7 RX; HP contact 84 | I | No |
-| 102 | IO_P102 | HP-BUS | HP IOB15 RX; HP contact 83 | I | No |
+| 101 | IO_P101 | HP-BUS | HP 21xx IOB7 RX; HP 21xx contact 84 | I | No |
+| 102 | IO_P102 | HP-BUS | HP 21xx IOB15 RX; HP 21xx contact 83 | I | No |
 | 103 | VCCO_1 | POWER | +3V3 | Power | No |
-| 104 | IO_P104 | HP-BUS | HP IOB14 RX; HP contact 82 | I | No |
-| 105 | IO_P105 | HP-BUS | HP IOB6 RX; HP contact 81 | I | No |
+| 104 | IO_P104 | HP-BUS | HP 21xx IOB14 RX; HP 21xx contact 82 | I | No |
+| 105 | IO_P105 | HP-BUS | HP 21xx IOB6 RX; HP 21xx contact 81 | I | No |
 | 106 | TDO | JTAG | STM32 PC3 and 14-pin header pin8 | O | No |
 | 107 | TMS | JTAG | STM32 PE2; header pin4 | I | No |
 | 108 | GND | POWER | GND | Power | No |
 | 109 | TCK | JTAG | STM32 PC0 and header pin6 | I | No |
 | 110 | TDI | JTAG | STM32 PC2 and header pin10 | I | No |
-| 111 | IO_P111 | HP-BUS | HP IOB5 RX; HP contact 80 | I | No |
-| 112 | IO_P112 | HP-BUS | HP IOB13 RX; HP contact 79 | I | No |
+| 111 | IO_P111 | HP-BUS | HP 21xx IOB5 RX; HP 21xx contact 80 | I | No |
+| 112 | IO_P112 | HP-BUS | HP 21xx IOB13 RX; HP 21xx contact 79 | I | No |
 | 113 | GND | POWER | GND | Power | No |
-| 114 | IO_P114 | HP-BUS | HP IOB12 RX; HP contact 78 | I | No |
-| 115 | IO_P115 | HP-BUS | HP IOB4 RX; HP contact 77 | I | No |
-| 116 | IO_P116 | HP-BUS | HP IOB15 TX; HP contact 74 | O | No |
-| 117 | IO_P117 | HP-BUS | HP SFSB_OR_BIOI_N; HP contact 73 | I | No |
-| 118 | IO_P118 | HP-BUS | HP BIOO_N; HP contact 67 | I | No |
-| 119 | IO_P119 | HP-BUS | HP PON; HP contact 66 | I | No |
-| 120 | IO_P120 | HP-BUS | HP IOB14 TX; HP contact 65 | O | No |
-| 121 | IO_P121 | HP-BUS | HP IOB3 RX; HP contact 64 | I | No |
+| 114 | IO_P114 | HP-BUS | HP 21xx IOB12 RX; HP 21xx contact 78 | I | No |
+| 115 | IO_P115 | HP-BUS | HP 21xx IOB4 RX; HP 21xx contact 77 | I | No |
+| 116 | IO_P116 | HP-BUS | HP 21xx IOB15 TX; HP 21xx contact 74 | O | No |
+| 117 | IO_P117 | HP-BUS | HP 21xx SFSB_OR_BIOI_N; HP 21xx contact 73 | I | No |
+| 118 | IO_P118 | HP-BUS | HP 21xx BIOO_N; HP 21xx contact 67 | I | No |
+| 119 | IO_P119 | HP-BUS | HP 21xx PON; HP 21xx contact 66 | I | No |
+| 120 | IO_P120 | HP-BUS | HP 21xx IOB14 TX; HP 21xx contact 65 | O | No |
+| 121 | IO_P121 | HP-BUS | HP 21xx IOB3 RX; HP 21xx contact 64 | I | No |
 | 122 | VCCO_0 | POWER | +3V3 | Power | No |
-| 123 | IO_P123 | HP-BUS | HP EDT; HP contact 62 | I | No |
-| 124 | IO_P124 | HP-BUS | HP IOB13 TX; HP contact 61 | O | No |
+| 123 | IO_P123 | HP-BUS | HP 21xx EDT; HP 21xx contact 62 | I | No |
+| 124 | IO_P124 | HP-BUS | HP 21xx IOB13 TX; HP 21xx contact 61 | O | No |
 | 125 | VCCO_0 | POWER | +3V3 | Power | No |
-| 126 | IO_P126 | HP-BUS | HP IOB11 RX; HP contact 60 | I | No |
-| 127 | IO_P127 | HP-BUS | HP IOB10 TX; HP contact 58 | O | No |
+| 126 | IO_P126 | HP-BUS | HP 21xx IOB11 RX; HP 21xx contact 60 | I | No |
+| 127 | IO_P127 | HP-BUS | HP 21xx IOB10 TX; HP 21xx contact 58 | O | No |
 | 128 | VCCINT | POWER | +1V2_FPGA | Power | No |
 | 129 | VCCAUX | POWER | +3V3 | Power | No |
 | 130 | GND | POWER | GND | Power | No |
-| 131 | IO_P131 | HP-BUS | HP IOB11 TX; HP contact 55 | O | No |
-| 132 | IO_P132 | HP-BUS | HP IOB8 TX; HP contact 54 | O | No |
-| 133 | IO_P133 | HP-BUS | HP IOB6 TX; HP contact 53 | O | No |
-| 134 | IO_P134 | HP-BUS | HP IOB7 TX; HP contact 52 | O | No |
+| 131 | IO_P131 | HP-BUS | HP 21xx IOB11 TX; HP 21xx contact 55 | O | No |
+| 132 | IO_P132 | HP-BUS | HP 21xx IOB8 TX; HP 21xx contact 54 | O | No |
+| 133 | IO_P133 | HP-BUS | HP 21xx IOB6 TX; HP 21xx contact 53 | O | No |
+| 134 | IO_P134 | HP-BUS | HP 21xx IOB7 TX; HP 21xx contact 52 | O | No |
 | 135 | VCCO_0 | POWER | +3V3 | Power | No |
 | 136 | GND | POWER | GND | Power | No |
-| 137 | IO_P137 | HP-BUS | HP IOB5 TX; HP contact 51 | O | No |
-| 138 | IO_P138 | HP-BUS | HP RUN_DRIVE; HP contact 50 | O | No |
-| 139 | IO_P139 | HP-BUS | HP RUN; HP contact 50 | I | No |
-| 140 | IO_P140 | HP-BUS | HP FLGH; HP contact 49 | O | No |
-| 141 | IO_P141 | HP-BUS | HP ENF; HP contact 46 | I | No |
-| 142 | IO_P142 | HP-BUS | HP IOB3 TX; HP contact 45 | O | No |
+| 137 | IO_P137 | HP-BUS | HP 21xx IOB5 TX; HP 21xx contact 51 | O | No |
+| 138 | IO_P138 | HP-BUS | HP 21xx RUN_DRIVE; HP 21xx contact 50 | O | No |
+| 139 | IO_P139 | HP-BUS | HP 21xx RUN; HP 21xx contact 50 | I | No |
+| 140 | IO_P140 | HP-BUS | HP 21xx FLGH; HP 21xx contact 49 | O | No |
+| 141 | IO_P141 | HP-BUS | HP 21xx ENF; HP 21xx contact 46 | I | No |
+| 142 | IO_P142 | HP-BUS | HP 21xx IOB3 TX; HP 21xx contact 45 | O | No |
 | 143 | IO_P143 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 144 | HSWAPEN | CONFIGURATION | Tie GND; enable pre-configuration weak pull-ups | I | No |
 
@@ -731,14 +731,14 @@ Linker/startup definitions must target this flash density and application layout
 Implement supply pins, VDDA/VREF filtering, VCAP capacitors, VBAT, boot straps
 and local decoupling from the [data sheet][stm32-ds] and [hardware guide][stm32-hw].
 
-#### 3.3.1 Power — shared HP supply
+#### 3.3.1 Power — shared HP 21xx supply
 
 Supply STM32, SD and their support from the same **+3V3** regulator as FPGA
-I/O and Ethernet. HP supplies the complete board. Keep local MCU/SD
+I/O and Ethernet. HP 21xx supplies the complete board. Keep local MCU/SD
 decoupling and analog filtering.
 
 USB communications, factory-ROM DFU, SD recovery and SWD remain
-available with HP power on, even if FPGA configuration is invalid. Do not
+available with HP 21xx power on, even if FPGA configuration is invalid. Do not
 introduce power from a debugger VREF connection. An off-machine recovery supply
 would need a separately designed service arrangement, outside this baseline.
 
@@ -774,12 +774,12 @@ open; no RTC requirement was agreed. [ST hardware guide][stm32-hw],
 
 For standalone programming, consider a vertical two-pin JST VH **B2P-VH**
 with a **VHR-2N** housing and matching contacts for 20 AWG wire. Feed the
-existing HP +4.85 V node and ground from a regulated, current-limited
+existing HP 21xx +4.85 V node and ground from a regulated, current-limited
 4.85 V supply. The two buck rails account for about **2.10 A** at the design
 load. A 3 A bench supply is a reasonable starting capacity for programming.
 Use a direct parallel connection only when the board is physically out of
-the HP. Simultaneous connection would require source isolation. This input
-supplies only the 4.85 V rail for programming. The HP −2 V and ±12 V rails
+the HP 21xx minicomputer. Simultaneous connection would require source isolation. This input
+supplies only the 4.85 V rail for programming. The HP 21xx −2 V and ±12 V rails
 are still absent, so it does not support full interface testing. Check
 mated height and clearance before selecting the connector position.
 
@@ -803,13 +803,13 @@ ESD protection. No USB PD or host function has been requested.
 active-low transistor detector instead of a direct VBUS-to-GPIO divider:
 **VBUS → 47 kΩ → NPN base**, **100 kΩ base-to-GND**, emitter to GND,
 collector to **PB0 / USB_VBUS_PRESENT_N**, with **10 kΩ to +3V3**.
-The proposed NPN is MMBT2369ALT1G/C94404, reusing the former HP-power
+The proposed NPN is MMBT2369ALT1G/C94404, reusing the former HP 21xx-power
 detector parts. Configure PB0 as a digital input, no internal pulls; low
 means USB present when the board is powered. Validate leakage, saturation,
 transients and power-off behavior in the completed circuit.
 
-The former PA0 HP detector and reset gate are unnecessary in the shared
-HP-powered domain; **PA0 becomes spare expansion GPIO**. Remove the old
+The former PA0 HP 21xx detector and reset gate are unnecessary in the shared
+power domain supplied by the HP 21xx; **PA0 becomes spare expansion GPIO**. Remove the old
 1.8 kΩ/3.3 kΩ PB0 divider. The collector pull-up is supplied only by the
 board, so VBUS has no intended path into +3V3 through this sense circuit.
 
@@ -821,8 +821,8 @@ is independent of application software. [ST bootloader interfaces][an2606].
 
 **VBUS connects only to presence sensing and the connector-side protection
 reference/bypass required by the selected GOODWORK diagram.** It never powers
-a buck, MCU/SD, +3V3 or HP +5 V. Keep ESD ground returns short. Validate USB
-attached/HP off, HP power cycling with USB attached, and both cable orientations;
+a buck, MCU/SD, +3V3 or HP 21xx +5 V. Keep ESD ground returns short. Validate USB
+attached/HP off, HP 21xx power cycling with USB attached, and both cable orientations;
 protection and D+/D− paths must not backpower the board. Enable USB attach only
 with valid VBUS and remove it when VBUS is lost. USB-C must be at the accessible
 card edge with room for the full plug/overmould (3.4).
@@ -900,10 +900,10 @@ limit for this board. The protected feed and UART isolation remain circuit work.
 
 The four cable conductors are **+5 V, GND, RS-232 TX and RS-232 RX**.
 Use **USART1 PA9/TX and PA10/RX**, through **TI SN75185DWR/C2671047**,
-SOIC-20, powered by HP +4.85 V/+12 V/−12 V. Use the first driver/receiver
+SOIC-20, powered by HP 21xx +4.85 V/+12 V/−12 V. Use the first driver/receiver
 for the pendant. **SN74LVC2G125DCUR/C21404**, on `+3V3`, provides
 pendant RX level conversion and controlled TX isolation; its enables default
-to disabled during startup/reset. USB/SWD recovery requires HP power.
+to disabled during startup/reset. USB/SWD recovery requires HP 21xx power.
 
 **All remaining SN75185 channels are fitted and exposed**:
 
@@ -924,7 +924,7 @@ transmitter logic inputs to UART idle with 10 kΩ to `+3V3`; allow users to
 patch them from available MCU/FPGA GPIO. Define the buffer enables for rail
 startup and release. All RS-232 line-side signals also reach labelled posts
 and the **34-pin external ribbon header**, with final connector contacts to
-allocate. Do not connect bipolar RS-232 levels to the HP backplane logic or
+allocate. Do not connect bipolar RS-232 levels to the HP 21xx backplane logic or
 raw 3.3 V GPIO. [Transceiver][serial-ds], [receiver buffer][serial-exp-buffer].
 
 Provide local bypassing at +5 V, +12 V and −12 V supply pins. Allow **50 mA
@@ -946,7 +946,7 @@ path. [ST bootloader documentation][an2606]
 
 Provide a labelled BOOT0 jumper and MCU reset button. BOOT0 and DEV are
 separate controls: BOOT0 selects the MCU boot source, DEV selects FPGA JTAG
-ownership. Verify ROM recovery with the pendant connected, HP power on
+ownership. Verify ROM recovery with the pendant connected, HP 21xx power on
 and USB attached, including invalid/unconfigured FPGA cases.
 
 **DEV jumper / FPGA JTAG ownership**
@@ -970,9 +970,9 @@ jumper to `+3V3`. Fitted jumper means DEV.
 #### 3.3.7 Reset
 
 MCU startup uses the **same two-rail RAILS_GOOD condition** as FPGA startup,
-through the separate MCU reset output in 3.2.7. It does not wait for HP PON,
+through the separate MCU reset output in 3.2.7. It does not wait for HP 21xx PON,
 FPGA DONE, SD or application firmware. The MCU must be able to recover invalid
-FPGA flash while the board is HP-powered.
+FPGA flash while the board is powered by the HP 21xx.
 
 At **MCU_NRST**, retain **10 kΩ to +3V3**, **100 nF to GND**, the reset button
 to GND and the ST-LINK NRST connection. Proposed parts remain
@@ -1040,7 +1040,7 @@ routing are defined in 3.2.2 and remain independent of gateware and MCU HSE.
 Power PHY analog/I/O supplies from **`+3V3`**, with appropriate filtering,
 local decoupling and internal-regulator output capacitors. Do not tie its
 internal VDDCR regulator output to FPGA 1.2 V. Allocate **200 mA** on the shared
-HP-side rail for PHY, magnetics drive, LED currents and margin;
+HP 21xx-side rail for PHY, magnetics drive, LED currents and margin;
 the data-sheet chip-current figures exclude magnetics/LEDs, and 10 Mb/s can
 consume more transmitter current. This is an engineering allowance requiring
 verification, not a guaranteed PHY maximum. It is included in the **1.2134 A**
@@ -1115,7 +1115,7 @@ per-pin voltage/load limits.
 | 20 | VSSA | POWER | Analog ground | Power | No |
 | 21 | VREF+ | POWER | Analog reference; filtered MCU analog rail | Power | No |
 | 22 | VDDA | POWER | Analog supply; filtered +3V3 | Power | No |
-| 23 | PA0 | UNCOMMITTED | Spare GPIO; former HP-power detector removed | I/O | Yes |
+| 23 | PA0 | UNCOMMITTED | Spare GPIO; former HP 21xx-power detector removed | I/O | Yes |
 | 24 | PA1 | ETHERNET | ETH_RMII_REF_CLK | I | No |
 | 25 | PA2 | ETHERNET | ETH_MDIO | I/O | No |
 | 26 | PA3 | UNCOMMITTED | Spare GPIO | I/O | Yes |
@@ -1204,7 +1204,7 @@ Use [IOB Proto Board.kicad_pcb](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad
 and its [project](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad_pro) as the
 mechanical input for layout: **1.6 mm PCB thickness**, with an Edge.Cuts
 bounding envelope of **195.980 × 220.8135 mm** in the supplied orientation.
-Preserve the shaped backplane end and HP backplane fingers. Remove the
+Preserve the shaped backplane end and HP 21xx backplane fingers. Remove the
 former external I/O tongue and join the two shoulders with a straight edge.
 The prototype remains the reference for mounting holes and cage fit.
 
@@ -1235,7 +1235,7 @@ From the left extractor in the KiCad front view, place **RJ45 → 4P4C → SD �
 34-pin IDC → USB-C**. USB-C opens next to the right extractor. The
 measured clear span between extractors is **145.2 mm**. The former I/O
 tongue is removed and the service edge is straight between the shoulders.
-Keep both extractors and the HP backplane mating socket clear.
+Keep both extractors and the HP 21xx backplane mating socket clear.
 
 The nearby card's **16 mm cable hood** can project into this card's component
 space at a 15.875 mm slot pitch. This is a local obstruction in addition to
@@ -1297,7 +1297,7 @@ ZL231-20PG** for ST-LINK. Preserve the **SWD-only** allocation below.
 MCU JTAG and SWO/parallel trace stay disabled. PA15/PB3/PB4 are expansion
 GPIO and have no connection to their JTAG cable positions. The FPGA has its
 separate **vertical 2 × 7, 2.54 mm** JTAG header, subject to the same fit review.
-Both header voltage references are sense outputs from the HP-powered board,
+Both header voltage references are sense outputs from the board powered by the HP 21xx,
 not programmer power inputs. [ST-LINK UM1075][stlink].
 
 Remaining hardware work is listed in **section 5**.
@@ -1369,7 +1369,7 @@ data files, while all platform/application settings live in this one `.cfg`.
   transport pins released for FPGA-only use.
 - Use a shared section-aware parser and reject duplicate keys/sections or a
   missing selected application section. Validate configuration and image files
-  before erasing anything or enabling the HP interface.
+  before erasing anything or enabling the HP 21xx interface.
 - DEV is a physical override: no file setting can authorize FPGA JTAG in DEV.
 
 Application ID identifies the application, build ID its version, and SHA-256
@@ -1397,7 +1397,7 @@ Normal boot sequence (matching installed images must meet the host-ready
 budget in 3.2.7; hash/SD work and any automatic management must be bounded):
 
 1. Establish GPIO defaults with FSMC/JTAG released; read DEV before any
-   possible FPGA access and initialize the active-low USB presence input. Keep expansion/HP outputs in
+   possible FPGA access and initialize the active-low USB presence input. Keep expansion and HP 21xx bus outputs in
    their defined startup states. FPGA SPI boot proceeds independently; do
    not hold it in configuration reset while mounting SD.
 2. Mount SD with bounded retries; read/validate the selected profile and the
@@ -1405,11 +1405,11 @@ budget in 3.2.7; hash/SD work and any automatic management must be bounded):
 3. In `stm32_mode=fsmc`, compare the installed application with the expected
    hash and program only the application region if needed. Verify the bytes and
    commit the valid marker last. In `stm32_mode=none`, skip application programming.
-4. With HP power present and DEV absent, check FPGA readiness and the running
+4. With HP 21xx power present and DEV absent, check FPGA readiness and the running
    design identity; update
    SPI flash when required using a verified JTAG-to-SPI bridge. The bridge can
    be a support file on SD. Verify the flash image and reload from flash.
-5. Require the selected firmware/FPGA interface agreement before enabling HP
+5. Require the selected firmware/FPGA interface agreement before enabling HP 21xx
    service. Release JTAG and hand off to the application in FSMC mode. In
    FPGA-only mode, stay in the loader with transport released.
 
@@ -1474,13 +1474,13 @@ rail qualifier or MCU reset branch. [Spartan-6 JTAG configuration/status][ug380]
 
 Update sequence
 
-- With HP power present and DEV absent, withdraw peripheral/backend readiness.
+- With HP 21xx power present and DEV absent, withdraw peripheral/backend readiness.
 - Validate the selected bitfile and target. Claim JTAG and load the SPI programming bridge.
 - Identify the installed flash by JEDEC ID and use its part-specific status, erase, program and QE procedures.
 - Program the intended bytes and read them back for verification.
 - Issue JPROGRAM to reload internally from flash. Verify DONE and the expected USERCODE before returning to service.
 - Release the MCU's JTAG outputs after the update. Keep the common PGOOD circuit and physical PROGRAM_B independent of the MCU.
-- Treat an image replacement that exceeds the HP boot budget as maintenance.
+- Treat an image replacement that exceeds the HP 21xx boot budget as maintenance.
 
 A flash interruption can leave FPGA configuration invalid. Recovery through
 the independently booting MCU/SD or external JTAG must remain possible; a
@@ -1497,7 +1497,7 @@ FSMC register/command protocol and SD disk images; another profile may supply
 a different application and matching FPGA image. Application-specific settings live in the section selected by `name` in
 `/HP21xx_IO_FPGA.cfg`; the loader and application share that file.
 
-Before enabling HP service, confirm interface compatibility and establish
+Before enabling HP 21xx service, confirm interface compatibility and establish
 backend readiness. Withdraw readiness when the backend is unavailable; DONE
 only says the FPGA configured, not that storage or the MCU application is ready.
 Respect card removal/write protect, DEV ownership and power-domain limits in
@@ -1535,11 +1535,11 @@ and FPGA-only behavior and whether rollback/golden images are needed.
 Validate ROM USB DFU/USART recovery, SD switch semantics, descriptor/hash
 checking, unchanged-image boot without erase, interrupted application/FPGA
 updates, JTAG release and strict DEV behavior across resets/errors. Exercise
-USB-attached/HP-off leakage and no-backpower behavior, rail-qualified cold
+leakage with USB attached and the HP 21xx powered off and no-backpower behavior, rail-qualified cold
 startup and local MCU reset without clearing the FPGA. Verify all 19 MCU FSMC
 pins remain released for expansion profiles and measure peripheral readiness
 before the first auto-boot access. Hardware acceptance also needs
-rail/reset/flash-ready timing, receiver/driver loads, and HP bus timing/peripheral
+rail/reset/flash-ready timing, receiver/driver loads, and HP 21xx bus timing/peripheral
 tests on the completed integrated board.
 
 Remaining software decisions and verification work are listed in **section 5**.
@@ -1556,13 +1556,13 @@ grounded and single configuration file above are the current design.
 | --- | --- | --- |
 | H01 | 3.4 | Measure the accessible edge span, ejector mount/sweep/finger volumes and all mating female socket envelopes/insertion depths. Review USB-C/SD edge access, RJ45/4P4C plugs and boots, adjacent 16 mm hood, IDC34 plug and ejector sweep, vertical IDC14/IDC20 mated cables, LEDs and adjacent cards in 3D; close outline gaps and verify fingers/plating, slot fit and 12.8 mm maximum height. |
 | H02 | 3.2.6 / 3.3.9 | Size the wire-wrap area and choose posts/external connector contacts, using the fixed 1.6 mm pad / 0.8 mm drill geometry. Allocate fitted AUX1/AUX2 and spare RS-232 nodes in the connector pinout; their application functions remain undefined. |
-| H03 | 3.2.1 / 3.3.1 | Validate TLV62585 LC and thermal performance, HP slot input transients and loaded shared +3V3. Establish HP output/pendant currents. |
-| H04 | 3.2.7 / 3.3.7 | Measure the 10 nF PG delay and both isolated reset outputs. Verify thresholds, low-voltage/rapid-cycle behavior, low levels and flash readiness; no dependency on PON. Measure both device startup paths against the first HP auto-boot access, including SPI rate, MCU/SD latency and brownout recovery. |
+| H03 | 3.2.1 / 3.3.1 | Validate TLV62585 LC and thermal performance, HP 21xx slot input transients and loaded shared +3V3. Establish HP 21xx output/pendant currents. |
+| H04 | 3.2.7 / 3.3.7 | Measure the 10 nF PG delay and both isolated reset outputs. Verify thresholds, low-voltage/rapid-cycle behavior, low levels and flash readiness; no dependency on PON. Measure both device startup paths against the first HP 21xx auto-boot access, including SPI rate, MCU/SD latency and brownout recovery. |
 | H05 | 3.2.2 / 3.3.2 | Qualify the shared 50 MHz oscillator/fan-out and proposed 8 MHz crystal/load capacitors; verify HSE/USB clock startup. Decide whether RTC crystal/battery support is needed. |
 | H06 | 3.3.8 | Verify RMII timing/jitter with the shared oscillator/fan-out; verify MTJ-885X1 numbering, installed height and 100BASE-TX channel performance; validate H1102NLT external magnetics/centre-tap bias, proposed hardware POR, straps, MDIO bias, cable termination/ESD/isolation network, external LED wiring/current and 10/100 current measurements. |
-| H07 | 3.2.3 / 3.4 | Verify INIT_B/DONE/flash bias and the selected vertical IDC14/IDC20 key, pin 1 and mated clearance; verify startup bias, configuration rate and inactive HP states through reset/configuration/JTAG bridge use. |
-| H08 | 3.2.5 | Validate receiver/driver thresholds, rise/fall times, transistor/ACT loading, resistor package dissipation and HP timing under real loads. |
-| H09 | 3.3.3 / 3.3.4 | Finalize USB/SD edge footprints and ESD/ground routing. Validate active-low PB0 NPN VBUS sense, self-powered USB behavior, no backpower with HP off and SD switch/transient behavior on shared +3V3. |
+| H07 | 3.2.3 / 3.4 | Verify INIT_B/DONE/flash bias and the selected vertical IDC14/IDC20 key, pin 1 and mated clearance; verify startup bias, configuration rate and inactive HP 21xx states through reset/configuration/JTAG bridge use. |
+| H08 | 3.2.5 | Validate receiver/driver thresholds, rise/fall times, transistor/ACT loading, resistor package dissipation and HP 21xx timing under real loads. |
+| H09 | 3.3.3 / 3.3.4 | Finalize USB/SD edge footprints and ESD/ground routing. Validate active-low PB0 NPN VBUS sense, self-powered USB behavior, no backpower with HP 21xx off and SD switch/transient behavior on shared +3V3. |
 | H10 | 3.3.5 | Verify the installed 4P4C jack, numbered tails and cable continuity; set baud rate and protected +5 V budget. Allocate spare RS-232 channel connector contacts and validate receiver level translation, power-domain isolation and all loaded drivers. |
 | H11 | 3.4 | Validate six edge-visible SMT LEDs, including exactly two power indicators; verify viewing angle with cables/card inserted. Reconcile revised quantities/designators/footprints and initial schematic; confirm exact JLCPCB/TME identities before purchase. |
 
@@ -1575,22 +1575,22 @@ grounded and single configuration file above are the current design.
 | S03 | 4.2 / 4.4 | Define the pendant selection protocol and controlled application/gateware switchover. Finalize recovery indication/timeouts, FPGA-only management/handoff behavior, and whether DEV also inhibits automatic MCU application replacement. Decide whether rollback/golden images are required. |
 | S04 | 4.2.2 | Implement GigaDevice flash support, a verified JTAG-to-SPI bridge, ID/hash checks, flash verification and reliable reboot. Define persistent-image verification after external JTAG programming. |
 | S05 | 3.2.4 / 3.3.6 / 4.3 | Define AUX1/AUX2 function/direction per application and enforce SWD-only startup, DEV prohibition and JTAG/FSMC/AUX ownership across handoff, errors and resets. Validate complete transport release for FPGA-only profiles. |
-| S06 | 3.2.7 / 4.3 | Prove matching-image cold boot is ready before the first HP boot access. Bound normal loader/SD/identity checks, separate maintenance updates from auto-boot, and define readiness/priority during reset, DEV, updates, missed deadlines and backend failure. |
-| S07 | 3.3.3 / 4.4 | Validate ROM DFU/USART/SWD recovery with pendant attached and HP power on, including invalid FPGA configuration. Implement active-low PB0 VBUS handling and verify USB attach/detach and HP power cycling with USB connected. |
+| S06 | 3.2.7 / 4.3 | Prove matching-image cold boot is ready before the first HP 21xx boot access. Bound normal loader/SD/identity checks, separate maintenance updates from auto-boot, and define readiness/priority during reset, DEV, updates, missed deadlines and backend failure. |
+| S07 | 3.3.3 / 4.4 | Validate ROM DFU/USART/SWD recovery with pendant attached and HP 21xx power on, including invalid FPGA configuration. Implement active-low PB0 VBUS handling and verify USB attach/detach and HP 21xx power cycling with USB connected. |
 | S08 | 4.3 | Implement Ethernet MAC/PHY/stack, unique MAC-address policy and DMA/SRAM budgets; leave experiment-specific analog/digital expansion functions to the applications that need them. |
 
-## Appendix A. HP signal allocation
+## Appendix A. HP 21xx signal allocation
 
 Directions below are relative to the new board: **IN = computer to board,
 OUT = board to computer**. The worksheet's IOB input/output names are from the
 computer perspective. Preserve separate physical receiver/driver channels.
 The table is transcribed from the two workbooks and the current controller
 pin-map reader; it is a compatibility baseline, not a manufactured connector
-footprint. HP connector numbering/orientation still needs mechanical review.
+footprint. HP 21xx connector numbering/orientation still needs mechanical review.
 
-### HP controls
+### HP 21xx controls
 
-| Signal | HP connector pin | Direction | FPGA pad |
+| Signal | HP 21xx connector pin | Direction | FPGA pad |
 | --- | --- | --- | --- |
 | PRL | 3 | OUT | P51 |
 | FLGL | 4 | OUT | P50 |
@@ -1629,12 +1629,12 @@ footprint. HP connector numbering/orientation still needs mechanical review.
 | SFSB_OR_BIOI_N | 73 | IN | P117 |
 
 PON above is the inverted protocol receiver. It is independent of the
-rail-qualified configuration reset and remains available to the gateware. RUN and RUN_DRIVE share HP pin 50 but use separate
+rail-qualified configuration reset and remains available to the gateware. RUN and RUN_DRIVE share HP 21xx pin 50 but use separate
 FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 
-### HP data buses
+### HP 21xx data buses
 
-| Bit | Computer -> board HP pin | FPGA receiver pad | Board -> computer HP pin | FPGA driver pad |
+| Bit | Computer -> board HP 21xx pin | FPGA receiver pad | Board -> computer HP 21xx pin | FPGA driver pad |
 | --- | --- | --- | --- | --- |
 | 0 | 26 | P16 | 35 | P6 |
 | 1 | 29 | P12 | 38 | P2 |
@@ -1653,9 +1653,9 @@ FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 | 14 | 82 | P104 | 65 | P120 |
 | 15 | 83 | P102 | 74 | P116 |
 
-### HP power and unused contacts
+### HP 21xx power and unused contacts
 
-| Function | HP connector pins |
+| Function | HP 21xx connector pins |
 | --- | --- |
 | Ground | 1, 2, 85, 86 |
 | +5 V | 39, 40 |
@@ -1667,7 +1667,7 @@ FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 
 ## References and evidence
 
-- [HP bus workbook](HP%2021xx%20IO%20bus.xlsx) and [STM32 workbook](STM32F407VET.xlsx).
+- [HP 21xx bus workbook](HP%2021xx%20IO%20bus.xlsx) and [STM32 workbook](STM32F407VET.xlsx).
 - [PON circuit photo](IMG_7708.JPG) records the prototype only; its
   PON-dependent configuration-reset circuit is superseded for the integrated board.
 - [FPGA implementation](../fpga/hp13210/README.md), [pin-map generator](../scripts/controller_board.py),

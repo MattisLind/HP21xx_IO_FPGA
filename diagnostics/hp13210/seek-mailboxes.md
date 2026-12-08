@@ -40,7 +40,7 @@ once the second seek address word is accepted; drives position independently;
 a second seek to a positioning drive retains its original cylinder. SIMH's
 per-drive scheduled units model the same division of responsibility. The
 original eight-entry FPGA FIFO was a delivery buffer for delayed MCU polling,
-not a feature of the HP interface.
+not a feature of the HP 21xx interface.
 
 ## Verification and tradeoffs
 

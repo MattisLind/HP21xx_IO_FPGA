@@ -9,9 +9,9 @@ B007,3.3V buck feedback lower,1,1,R303,Captured in revision 0.11
 B008,1.2V buck feedback pair,2,2,R305; R306,Captured in revision 0.11
 B009,Buck enable links,2,2,R301; R304,Captured in revision 0.11
 B010,Buck feed-forward capacitor positions,0,0,,PCB feature / not fitted; geometry review remains
-B012,HP +5V entry local bulk,1,0,,Not captured; revision 0.10 requirement
-B013,HP interface +3V3 bulk distribution,4,0,,Not captured; revision 0.10 requirement
-B014,HP driver +5V bulk distribution,4,0,,Not captured; revision 0.10 requirement
+B012,HP 21xx +5V entry local bulk,1,0,,Not captured; revision 0.10 requirement
+B013,HP 21xx interface +3V3 bulk distribution,4,0,,Not captured; revision 0.10 requirement
+B014,HP 21xx driver +5V bulk distribution,4,0,,Not captured; revision 0.10 requirement
 B015,FPGA,1,1,U1,Earlier capture count only; circuit/net/part reconciliation required
 B016,FPGA SPI configuration flash,1,1,U2,Captured in revision 0.11
 B017,Shared 50MHz oscillator,1,1,Y1,Earlier capture count only; circuit/net/part reconciliation required
@@ -33,13 +33,13 @@ B032,FSMC strobe inactive pull-ups,3,0,,Not captured; revision 0.10 requirement
 B033,FSMC and AUX disconnect links,21,21,R29; R30; R31; R32; R33; R34; R35; R36; R37; R38; R39; R40; R41; R42; R43; R44; R45; R46; R47; R48; R49,Earlier capture count only; circuit/net/part reconciliation required
 B034,FPGA activity LED,1,1,D1,FPGA LED placed
 B035,FPGA LED current limiter,1,1,R20,Earlier capture count only; circuit/net/part reconciliation required
-B036,HP receiver transistors,43,43,Q2001; Q2002; Q2003; Q2004; Q2005; Q2006; Q2007; Q2008; Q2009; Q2010; Q2011; Q2012; Q2013; Q2014; Q2015; Q2016; Q2017; Q2018; Q2019; Q2020; Q2021; Q2022; Q2023; Q2024; Q2025; Q2026; Q2027; Q2028; Q2029; Q2030; Q2031; Q2032; Q2033; Q2034; Q2035; Q2036; Q2037; Q2038; Q2039; Q2040; Q2041; Q2042; Q2043,Earlier capture count only; circuit/net/part reconciliation required
-B037,HP receiver reverse-BE clamp diodes,43,43,D2001; D2002; D2003; D2004; D2005; D2006; D2007; D2008; D2009; D2010; D2011; D2012; D2013; D2014; D2015; D2016; D2017; D2018; D2019; D2020; D2021; D2022; D2023; D2024; D2025; D2026; D2027; D2028; D2029; D2030; D2031; D2032; D2033; D2034; D2035; D2036; D2037; D2038; D2039; D2040; D2041; D2042; D2043,Earlier capture count only; circuit/net/part reconciliation required
+B036,HP 21xx receiver transistors,43,43,Q2001; Q2002; Q2003; Q2004; Q2005; Q2006; Q2007; Q2008; Q2009; Q2010; Q2011; Q2012; Q2013; Q2014; Q2015; Q2016; Q2017; Q2018; Q2019; Q2020; Q2021; Q2022; Q2023; Q2024; Q2025; Q2026; Q2027; Q2028; Q2029; Q2030; Q2031; Q2032; Q2033; Q2034; Q2035; Q2036; Q2037; Q2038; Q2039; Q2040; Q2041; Q2042; Q2043,Earlier capture count only; circuit/net/part reconciliation required
+B037,HP 21xx receiver reverse-BE clamp diodes,43,43,D2001; D2002; D2003; D2004; D2005; D2006; D2007; D2008; D2009; D2010; D2011; D2012; D2013; D2014; D2015; D2016; D2017; D2018; D2019; D2020; D2021; D2022; D2023; D2024; D2025; D2026; D2027; D2028; D2029; D2030; D2031; D2032; D2033; D2034; D2035; D2036; D2037; D2038; D2039; D2040; D2041; D2042; D2043,Earlier capture count only; circuit/net/part reconciliation required
 B038,Receiver base series resistors,43,43,R2002; R2005; R2008; R2011; R2014; R2017; R2020; R2023; R2026; R2029; R2032; R2035; R2038; R2041; R2044; R2047; R2050; R2053; R2056; R2059; R2062; R2065; R2068; R2071; R2074; R2077; R2080; R2083; R2086; R2089; R2092; R2095; R2098; R2101; R2104; R2107; R2110; R2113; R2116; R2119; R2122; R2125; R2128,Earlier capture count only; circuit/net/part reconciliation required
 B039,Receiver input termination to -2V,43,43,R2001; R2004; R2007; R2010; R2013; R2016; R2019; R2022; R2025; R2028; R2031; R2034; R2037; R2040; R2043; R2046; R2049; R2052; R2055; R2058; R2061; R2064; R2067; R2070; R2073; R2076; R2079; R2082; R2085; R2088; R2091; R2094; R2097; R2100; R2103; R2106; R2109; R2112; R2115; R2118; R2121; R2124; R2127,Earlier capture count only; circuit/net/part reconciliation required
 B040,Receiver collector pull-ups to +3V3,43,43,R2003; R2006; R2009; R2012; R2015; R2018; R2021; R2024; R2027; R2030; R2033; R2036; R2039; R2042; R2045; R2048; R2051; R2054; R2057; R2060; R2063; R2066; R2069; R2072; R2075; R2078; R2081; R2084; R2087; R2090; R2093; R2096; R2099; R2102; R2105; R2108; R2111; R2114; R2117; R2120; R2123; R2126; R2129,Captured in revision 0.12
-B041,HP output hex inverters,4,4,U2001; U2002; U2003; U2004,Earlier capture count only; circuit/net/part reconciliation required
-B042,HP output emitter transistors,24,24,Q2044; Q2045; Q2046; Q2047; Q2048; Q2049; Q2050; Q2051; Q2052; Q2053; Q2054; Q2055; Q2056; Q2057; Q2058; Q2059; Q2060; Q2061; Q2062; Q2063; Q2064; Q2065; Q2066; Q2067,Earlier capture count only; circuit/net/part reconciliation required
+B041,HP 21xx output hex inverters,4,4,U2001; U2002; U2003; U2004,Earlier capture count only; circuit/net/part reconciliation required
+B042,HP 21xx output emitter transistors,24,24,Q2044; Q2045; Q2046; Q2047; Q2048; Q2049; Q2050; Q2051; Q2052; Q2053; Q2054; Q2055; Q2056; Q2057; Q2058; Q2059; Q2060; Q2061; Q2062; Q2063; Q2064; Q2065; Q2066; Q2067,Earlier capture count only; circuit/net/part reconciliation required
 B043,Driver Schottky base clamps,24,24,D2044; D2045; D2046; D2047; D2048; D2049; D2050; D2051; D2052; D2053; D2054; D2055; D2056; D2057; D2058; D2059; D2060; D2061; D2062; D2063; D2064; D2065; D2066; D2067,Earlier capture count only; circuit/net/part reconciliation required
 B044,Driver collector feed resistors,24,24,R2131; R2134; R2137; R2140; R2143; R2146; R2149; R2152; R2155; R2158; R2161; R2164; R2167; R2170; R2173; R2176; R2179; R2182; R2185; R2188; R2191; R2194; R2197; R2200,Earlier capture count only; circuit/net/part reconciliation required
 B045,Driver +5V base-bias resistors,24,24,R2132; R2135; R2138; R2141; R2144; R2147; R2150; R2153; R2156; R2159; R2162; R2165; R2168; R2171; R2174; R2177; R2180; R2183; R2186; R2189; R2192; R2195; R2198; R2201,Captured in revision 0.12
@@ -122,7 +122,7 @@ B130,BOOT0 and DEV jumper headers,2,2,J1004; J1005,Earlier capture count only; c
 B131,BOOT0 and DEV removable shunts,2,0,,Not captured; revision 0.10 requirement
 B132,External expansion ribbon header,1,1,J3001,Generic right-angle latched IDC34 footprint placed. Part and pin allocation pending.
 B133,Wire-wrap posts,,0,,Not captured; revision 0.10 requirement
-B134,Integrated PCB and HP card-edge fingers,1,1,J2001,Prototype outline and backplane fingers captured; check plating and fit
+B134,Integrated PCB and HP 21xx card-edge fingers,1,1,J2001,Prototype outline and backplane fingers captured; check plating and fit
 B135,Card mounting hardware and front-panel support,,0,,Not captured; revision 0.10 requirement
 B136,Configuration and rail test pads,0,69,TP3001; TP3002; TP3003; TP3004; TP3005; TP3006; TP3007; TP3008; TP3009; TP3010; TP3011; TP3012; TP3013; TP3014; TP3015; TP3016; TP3017; TP3018; TP3019; TP3020; TP3021; TP3022; TP3023; TP3024; TP3025; TP3026; TP3027; TP3028; TP3029; TP3030; TP3031; TP3032; TP3033; TP3034; TP3035; TP3036; TP3037; TP3038; TP3039; TP3040; TP3041; TP3042; TP3043; TP3044; TP3045; TP3046; TP3047; TP3048; TP3049; TP3050; TP3051; TP3052; TP3053; TP3054; TP3055; TP3056; TP3057; TP3058; TP3059; TP3060; TP3061; TP3062; TP3063; TP3064; TP3065; TP3066; TP3067; TP3068; TP3069,PCB feature / not fitted; geometry review remains
 B137,3.3V regulator power LEDs,1,1,D2,Captured in revision 0.11

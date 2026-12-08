@@ -5,10 +5,10 @@
 The current design is [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md),
 revision **0.13, 2026-12-08**. See the [KiCad capture](../hardware/integrated/README.md).
 
-- HP-only power uses two TLV62585 regulators and a wired PGOOD node with
+- Power from the HP 21xx uses two TLV62585 regulators and a wired PGOOD node with
   a 10 nF delay. Validate startup, brownout behavior and hot-load margins.
 - Verify active-low PB0 VBUS sensing and backpower behavior with USB attached
-  and HP off, including data and protection paths.
+  and HP 21xx off, including data and protection paths.
 - Check mated cage clearance for vertical TME ZL231-14PG and ZL231-20PG.
 
 - Verify the adjacent 16 mm hood with both cards installed, including RJ45
@@ -18,7 +18,7 @@ revision **0.13, 2026-12-08**. See the [KiCad capture](../hardware/integrated/RE
   verify the protected supply budget with the actual pendant.
 - The user estimates roughly **100 ms minimum from system power-good to PON**,
   model-dependent, with no measured bound to first auto-boot access. Local
-  rails may qualify earlier on the HP supply ramp. Measure the full FPGA and
+  rails may qualify earlier on the HP 21xx supply ramp. Measure the full FPGA and
   MCU/SD startup paths; 340,604 payload bytes in x4 at 20 MHz take
   about 34 ms to transfer alone, so configuration speed must be reviewed.
 
@@ -45,13 +45,13 @@ the consolidated hardware/software review list. Supporting
 Status: disk backend programmed and verified through ST-Link on 2026-10-25,
 after the user's successful USB/FSMC test. After preparing the card, the user's
 USB screenshot confirms FAT mounted and drives 0–3 READY. It also shows
-`commands=136 errors=136 trace_dropped=0` with the HP connected but idle.
+`commands=136 errors=136 trace_dropped=0` with the HP 21xx connected but idle.
 The subsequent diagnostic reaches section 1 step 2 (seek cylinder 0) and reports
 E21, missing/wrong-unit attention. USB now shows `??`, `E04` and `CM` for drives
 3 and 0. Storage initialization passes; command capture and attention behavior
 still require investigation before disk-operation acceptance.
 After leaving custom-test entry, a further run stops earlier at initial status:
-HP E64, status `000003` versus expected zero (data error plus aggregate error).
+HP 21xx E64, status `000003` versus expected zero (data error plus aggregate error).
 The installed unsupported-command handler can set this data-error bit; its
 offline correction remains undownloaded. Details are in the diagnostic guide.
 
@@ -84,10 +84,10 @@ offline correction remains undownloaded. Details are in the diagnostic guide.
   reports FAT mounted and all four configured images READY.
 - [x] Identify visible runtime errors: STM32 E04 denotes unsupported commands.
   Correct their handling to match the reference daemon: log and ignore, without
-  creating HP attention/completion. Add retained raw FSMC observations to `?`.
+  creating HP 21xx attention/completion. Add retained raw FSMC observations to `?`.
   The correction is tested offline and has not been downloaded.
 - [ ] Determine why unsupported commands arrive and whether counters increase
-  while the HP is idle; resolve diagnostic E21 on seek. Programmers are currently
+  while the HP 21xx is idle; resolve diagnostic E21 on seek. Programmers are currently
   disconnected. USB trace drains only while idle and can be delayed. The current
   counters do not prove successful disk commands. See the diagnostic guide for
   the source-derived attention check and limits of the available evidence.
@@ -103,7 +103,7 @@ The subsequent USB screenshot confirms the prepared card mounts on the STM32
 and all four images open successfully. This verifies initialization, not the
 contents of sector transfers.
 - [ ] Validate read startup latency, data throughput and write completion on
-  hardware, then rerun HP diagnostics and test RTE II boot.
+  hardware, then rerun HP 21xx diagnostics and test RTE II boot.
 - [ ] Add write protection and cylinder metadata later. The accurately timed
   DMA-overrun diagnostic remains deferred by user request.
 
@@ -135,12 +135,12 @@ result matches the missing disk backend. Analysis remains offline; no downloads.
   not ready; STM32 firmware currently provides no disk backend.
 - [x] Trace the normal path before E50. With no earlier errors/continued halts,
   both channels passed flag and STF selection-isolation checks, command channel
-  15 passed HP interrupt/acknowledgement checks, and startup completed repeated
+  15 passed HP 21xx interrupt/acknowledgement checks, and startup completed repeated
   status plus four two-word ADDRESS RECORD handshakes. The direct all-not-ready
   path makes 16 status requests in total. Disk-test sections and DMA transfers
   have not started; this is not full data-path or disk acceptance.
 - [ ] Run the small tests on 14/15 and record each halt; verify physical
-  read/write transport and timing before accepting full HP bus operation.
+  read/write transport and timing before accepting full HP 21xx bus operation.
 - [ ] Implement STM32 drive status and command servicing to bring a real
   emulated drive online; clearing not-ready alone is not a disk backend.
 - [ ] Review POPIO behavior: hardware section 4-5 specifies setting both
@@ -185,19 +185,19 @@ Persistent blink configuration is accepted.
 
 The user also confirmed blinking after the earlier JTAG-triggered reload.
 
-## Q-03: HP bus wiring and physical interface
+## Q-03: HP 21xx bus wiring and physical interface
 
 Status: partly resolved on 2026-10-17; hardware timing and integration pending.
 
 - [x] Both receiver and driver invert voltage. Reference circuit:
   [HP21xxReceiverDriver](https://github.com/MattisLind/HP21xxReceiverDriver/tree/c591b1f920abc80e3fff952abd2bcf83055bdcd6).
-- [x] Resolve the missing HP IOB4 pin and IOB12/flash-CCLK overlap. With the
-  user's authorization, the HP sheet now assigns IOB4 to P57 and IOB12 to P58.
-  The STM32 sheet reserves these formerly unassigned pins for the HP bus.
+- [x] Resolve the missing HP 21xx IOB4 pin and IOB12/flash-CCLK overlap. With the
+  user's authorization, the HP 21xx sheet now assigns IOB4 to P57 and IOB12 to P58.
+  The STM32 sheet reserves these formerly unassigned pins for the HP 21xx bus.
 - [x] The user confirmed R49–R54 pulling the driver DI inputs to +5 V is an
   error in the receiver/driver design.
 - [x] The user removed the driver modules' +5 V input pull-ups.
-- [x] The user confirms the HP bus defaults low at approximately -2 V;
+- [x] The user confirms the HP 21xx bus defaults low at approximately -2 V;
   high at a driver DI input produces the inactive low bus level. Pull-ups
   are therefore the desired idle bias for these driver inputs.
 - [ ] Fit the planned 4.7 kΩ pull-ups to 3.3 V. On 2026-10-18 the user reports
@@ -216,10 +216,10 @@ Status: partly resolved on 2026-10-17; hardware timing and integration pending.
 - [ ] Validate actual data setup/hold, response sampling, and external
   receiver/driver delays on the HP 2100S.
 - [x] RUN intentionally has a receiver on P139 and driver on P138 connected
-  to the same HP bus pin for model-dependent use. Drive remains inactive.
+  to the same HP 21xx bus pin for model-dependent use. Drive remains inactive.
 - [x] EDT is a computer/DCPC-to-interface input. The workbook and wrapper
   now treat P123 as an input; the core currently ignores it. Assigned unused
-  receiver B5RI1: HP bus pin 62 → B5RI1 → FPGA P123. A4DO5 is now spare.
+  receiver B5RI1: HP 21xx bus pin 62 → B5RI1 → FPGA P123. A4DO5 is now spare.
 - [x] Update the installed controller image: on 2026-10-23 the user confirmed
   the SRAM-loaded image works, then authorized SPI flash programming. The latest
   image includes EDT/polarity corrections, FSMC and the activity/idle LED.
@@ -233,7 +233,7 @@ on 2026-10-23. Physical scratch-register read/write testing passed on
 2026-10-25; full register-map/protocol and timing-margin validation remain.
 
 Update 2026-10-23: the latest validated FPGA image, including the FSMC
-scratchpad, physical HP polarity fixes and 100 ms activity/two-second idle LED,
+scratchpad, physical HP 21xx polarity fixes and 100 ms activity/two-second idle LED,
 was successfully downloaded over JTAG into volatile SRAM. The FPGA was detected
 as XC6SLX9 revision C, IDCODE 0x24001093. SPI flash was not modified; a power
 cycle would still load the older flash image at that point. STM32 programming and physical
@@ -247,7 +247,7 @@ FSMC testing remain pending.
 
 - [x] The user confirmed on 2026-10-23 that the latest 100 ms / two-second idle
   LED pattern starts automatically after power cycling. Persistent boot of
-  this newly programmed revision is accepted; physical HP/FSMC tests remain.
+  this newly programmed revision is accepted; physical HP 21xx/FSMC tests remain.
 
 - [x] Carrier identified as DevEBox STM32F4XX-M / STM32F407VET6, 8 MHz HSE;
   USB directly on PA11/PA12. ST-Link will program via SWD.
@@ -301,5 +301,5 @@ flash, with the STM32 backend disabled. The previous flash contents (working
 blink image) were backed up in full and verified before writing. Reconfiguration
 was requested successfully. The user confirmed the faster heartbeat after
 power cycling. This check confirms controller-image configuration
-and clock activity, not HP bus operation or disk functionality. The driver
-input-bias correction and actual HP interface testing remain outstanding.
+and clock activity, not HP 21xx bus operation or disk functionality. The driver
+input-bias correction and actual HP 21xx interface testing remain outstanding.

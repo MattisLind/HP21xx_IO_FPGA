@@ -1,6 +1,6 @@
 # CHECK sector-count acknowledgement
 
-**Current status:** the optional CHECK DMA repair passed step34 on the HP.
+**Current status:** the optional CHECK DMA repair passed step34 on the HP 21xx minicomputer.
 The fresh run now halts at step35: READ-overrun status000000, expected020001.
 The optional CHECK DMA repair is installed on STM32 and the rebuilt FPGA is in SRAM.
 The earlier claim that the diagnostic itself was defective was wrong.
@@ -14,7 +14,7 @@ changes during this check. Full diagnostic acceptance remains failed at35.
 ## Installed repair
 
 CHECK accepts its six-bit sector count, reads the bounded image range, waits
-the normal100us startup guard, then offers data to the HP. The stream uses the
+the normal100us startup guard, then offers data to the HP 21xx minicomputer. The stream uses the
 same20us response window as READ. If DMA stops, CHECK finishes its independent
 count/EOC operation without timeout or Overrun. Completion retains zero drive
 attention. Exact count-to-boundary succeeds; requesting beyond it sets EOC.
@@ -60,12 +60,12 @@ The STM32 had accepted40 commands, with only the expected invalid-seek and
 busy-seek errors. Maximum observed normal response times were READ6us and
 WRITE3us. Its final CHECK command set the expected end-of-cylinder status.
 
-The FPGA asserted the HP data flag after every backend DATA-register read.
+The FPGA asserted the HP 21xx data flag after every backend DATA-register read.
 That is necessary to request the next word during WRITE/INITIALIZE. For CHECK,
 the read instead consumes the single sector-count word; requesting another
 word lets the diagnostic's armed DMA transfer one unwanted word.
 
-The production fix suppresses the backend-read contribution to the HP data
+The production fix suppresses the backend-read contribution to the HP 21xx data
 flag while the live command is CHECK. It preserves the CSR bit6 acknowledgement
 and the command-channel completion flag. READ staging and WRITE/INITIALIZE
 acknowledgements retain their normal data requests. No register map or STM32
@@ -81,7 +81,7 @@ acknowledgements together. The new assertion fails on the earlier RTL.
 `make controller-sim` applies it across the existing22 pulse/phase/backend
 variants; each enabled variant verifies that:
 
-- CHECK count consumption clears CSR bit6 without setting HP SRQ.
+- CHECK count consumption clears CSR bit6 without setting HP 21xx SRQ.
 - READ/WRITE/INITIALIZE still request the next DMA word.
 - Command/RAR capture and count data remain correct.
 - A zero-attention completion still raises the command-channel flag.
@@ -179,7 +179,7 @@ diagnostic-bug inference. The CHECK opcode does not need a diagnostic patch.
 | Current CPU/controller/timing harness with ONLY original CHECK worker restored | Enters step35 at105.549ms, no error | Steps1–34; no diagnostic patch |
 
 SIMH was compiled locally from the downloaded sources. Release32 came from
-the [HP simulator maintainer's distribution](https://simh.trailing-edge.com/hp/).
+the [HP 21xx simulator maintainer's distribution](https://simh.trailing-edge.com/hp/).
 All SIMH cases use CPU2116,32KW,EAU, 13210A at22/23, and four disposable blank
 disks. They load the existing configured revision1805 memory checkpoint and
 restart normally atP2000; they do not replay tape loading or patch instruction
@@ -220,5 +220,5 @@ Original evidence: `build/check-step34/simh/`,
 `build/check-step34/reference-check-worker/`. The repeatable script records
 commands, traces, hashes and a receipt under
 `build/check-step34/simh-confirmation/`. No production firmware/RTL or physical
-HP memory was changed in these comparisons. Hardware step34 remains failed;
+HP 21xx memory was changed in these comparisons. Hardware step34 remains failed;
 neither this comparison nor a section1 pass establishes full diagnostic acceptance.

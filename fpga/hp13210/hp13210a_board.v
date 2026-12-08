@@ -1,6 +1,6 @@
 // Carrier image with the wired STM32 multiplexed FSMC interface enabled.
 // HP ports are physical FPGA pins: receivers and drivers both invert.
-// External driver input bias must be fitted before HP bus connection.
+// External driver input bias must be fitted before HP 21xx bus connection.
 `timescale 1ns/1ps
 module hp13210a_board (
   input wire  clk,

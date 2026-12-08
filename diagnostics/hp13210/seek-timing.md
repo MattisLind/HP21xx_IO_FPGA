@@ -6,7 +6,7 @@ production change and extended tests are described in
 RTL directly; the old `COMPLETION_FLAG_ONLY` experimental override is retired.
 
 The full HP2116 CPU simulation, running the original DSN151302 absolute
-binary through its configurator, reproduces the real HP's section 1 step 2
+binary through its configurator, reproduces the real HP 21xx's section 1 step 2
 E21. The controller in these experiments is the corrected board core from
 `fpga/hp13210/hp13210a_core.v`, including its FSMC write fix and read mux.
 No hardware programming was performed for these experiments.
@@ -15,7 +15,7 @@ No hardware programming was performed for these experiments.
 `build/hp2116-seek-timing/`. It leaves the reference submodule unchanged.
 The testbench's simulated STM32 worker is used, rather than compiled STM32
 firmware. This tests the command/flag protocol and relative timing; it does
-not establish the physical HP's instruction timing or MCU service latency.
+not establish the physical HP 21xx's instruction timing or MCU service latency.
 
 ## Reproduced failures
 
@@ -43,25 +43,25 @@ that step 2 and its attention check succeeded:
 
 The 50 us result shows that sufficiently short delay can hide the race.
 The completion-only experiments preserve the original seek delays and
-also tolerate slow backend capture: the HP waits for attention instead of
+also tolerate slow backend capture: the HP 21xx waits for attention instead of
 issuing STATUS prematurely. These are simulation results through step 2,
 not full-diagnostic acceptance or confirmation of the actual controller's
 required behavior for all commands.
 
 In the delayed-capture completion-only run, the step 2 address handshake is
 at 477268215 ns, command capture at 479268955 ns reads 0x3000, completion at
-479770065 ns still reads 0x3000 with abort clear, and the HP flag rises at
+479770065 ns still reads 0x3000 with abort clear, and the HP 21xx flag rises at
 479770275 ns with attention 1. The race is absent even though command capture
 takes about 2 ms.
 
 The eight-times-slower CPU experiment (`core-slow-after-config.log`, seek
 500 us, capture delay 0, existing flag behavior) instead reports **E63 NO
 DATA FLAG during startup, step 00**. Its first seek completes with abort
-clear, but the HP does not reach the normal attention-read path. Changing
+clear, but the HP 21xx does not reach the normal attention-read path. Changing
 the CPU divider also stretches the I/O strobes and their relationship to
 the controller's acknowledgement logic. This exposes a separate handshake
 problem; the result must not be counted as a successful E21 timing control
-or as a calibrated model of the real HP's speed.
+or as a calibrated model of the real HP 21xx's speed.
 
 ## Step 2 timeline with a 500 us worker and immediate capture
 
@@ -71,17 +71,17 @@ They come from the full CPU execution, not a hand-written bus stimulus.
 | Relative time | Event |
 | --- | --- |
 | 0 us | Second address accepted; RAR handshake done |
-| 0.130 us | HP command flag rises while attention is zero |
+| 0.130 us | HP 21xx command flag rises while attention is zero |
 | 0.760 us | Backend captures SEEK 0x3038; drive 0 abort is clear |
-| 103.360 us | HP executes LIA on command channel; attention is still zero |
-| 106.860 us | HP executes OTA on command channel with STATUS 000000 |
-| 107.040 us | HP executes CLC on command channel |
-| 107.180 us | HP executes STC,C on command channel for STATUS |
+| 103.360 us | HP 21xx executes LIA on command channel; attention is still zero |
+| 106.860 us | HP 21xx executes OTA on command channel with STATUS 000000 |
+| 107.040 us | HP 21xx executes CLC on command channel |
+| 107.180 us | HP 21xx executes STC,C on command channel for STATUS |
 | 501.870 us | Worker reads 0x003C: STATUS opcode and drive 0 abort set; attention suppressed |
 
 The nominal one-millisecond diagnostic delay takes approximately 103 us
 at this CPU model's default divider. It must not be interpreted as a measured
-one millisecond on the real HP. Raising the CPU divider independently of the
+one millisecond on the real HP 21xx. Raising the CPU divider independently of the
 peripheral clock allows this relationship to be tested.
 
 The diagnostic saves attention **before** requesting status, then checks
@@ -92,7 +92,7 @@ STATUS call follows at 001021. This provides a direct front-panel check
 after a real E21 halt; A at the common halt is the error-report value.
 
 With 2000 us of extra capture delay, the first pending request is from startup.
-The HP proceeds through four startup seeks and the failing step 2 seek while
+The HP 21xx proceeds through four startup seeks and the failing step 2 seek while
 that request remains pending. The backend eventually reads 0x003C rather
 than any SEEK opcode. The single pending request bit does not queue those
 commands. This recreates the hardware trace containing an unsupported request
@@ -138,7 +138,7 @@ still runs with the original timing. Panel-button pulses span a CPU sampling
 edge at every supported divider.
 
 `+COMPLETION_FLAG_ONLY=1` was a simulation-only experiment: SEEK address
-acceptance requests backend service but does not raise the HP command flag.
+acceptance requests backend service but does not raise the HP 21xx command flag.
 The worker's attention write raises that flag on completion. ADDRESS RECORD
 retains its immediate flag. That experiment did not edit the board RTL; the
 current production RTL now implements the corrected completion timing.

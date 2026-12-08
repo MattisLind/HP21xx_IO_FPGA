@@ -449,9 +449,9 @@ def hp_sheet(sh,hp):
         sh.text(f'HP{c["contact"]} {c["signal"]} -> P{c["pad"]}',x-4,y-8,0.8)
         sh.r(x,y,raw,'HP_N2V','Receiver input termination to -2V','2k')
         sh.r(x+12,y,raw,base,'Receiver base series resistors','1k',90)
-        sh.place('HP21xx:MMBT2369ALT1G',x+24,y,{'1':base,'2':'GND','3':out},'HP receiver transistors',value='2369A',compact=True,footprint='Package_TO_SOT_SMD:SOT-23')
+        sh.place('HP21xx:MMBT2369ALT1G',x+24,y,{'1':base,'2':'GND','3':out},'HP 21xx receiver transistors',value='2369A',compact=True,footprint='Package_TO_SOT_SMD:SOT-23')
         sh.r(x+36,y,out,'+3V3_HP','Receiver collector pull-ups to +3V3_HP','220')
-        sh.two('Diode:1N4148WS',x+12,y+6,base,'GND','HP receiver reverse-BE clamp diodes','4148WS',footprint='Diode_SMD:D_SOD-323')
+        sh.two('Diode:1N4148WS',x+12,y+6,base,'GND','HP 21xx receiver reverse-BE clamp diodes','4148WS',footprint='Diode_SMD:D_SOD-323')
     gates={}; gatepins=[('1','2'),('3','4'),('5','6'),('9','8'),('11','10'),('13','12')]
     for i,c in enumerate(outs):
         x=160+(i//12)*65; y=23+(i%12)*21
@@ -459,21 +459,21 @@ def hp_sheet(sh,hp):
         sh.text(f'P{c["pad"]} -> HP{c["contact"]} {c["signal"]}',x-8,y-9,0.8)
         sh.r(x-3,y,c['net'],'+3V3_HP','Driver input pull-ups to +3V3_HP','2k')
         chip=i//6; u=i%6+1; pi,po=gatepins[u-1]
-        ref=sh.place('HP21xx:74ACT04SCX',x+14,y,{pi:c['net'],po:inv},'HP output hex inverters',value='ACT04',unit=u,ref=gates.get(chip),compact=True,footprint='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm')
+        ref=sh.place('HP21xx:74ACT04SCX',x+14,y,{pi:c['net'],po:inv},'HP 21xx output hex inverters',value='ACT04',unit=u,ref=gates.get(chip),compact=True,footprint='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm')
         gates[chip]=ref
-        sh.place('HP21xx:MMBT2369ALT1G',x+43,y,{'1':base,'2':raw,'3':coll},'HP output emitter transistors',value='2369A',compact=True,footprint='Package_TO_SOT_SMD:SOT-23')
+        sh.place('HP21xx:MMBT2369ALT1G',x+43,y,{'1':base,'2':raw,'3':coll},'HP 21xx output emitter transistors',value='2369A',compact=True,footprint='Package_TO_SOT_SMD:SOT-23')
         sh.r(x+57,y-3,'HP_5V',coll,'Driver collector feed resistors','22')
         sh.r(x+30,y+6,'HP_5V',base,'Driver +5V base-bias resistors','220/0.25W')
         sh.two('HP21xx:BAT54WS',x+14,y+7,inv,base,'Driver Schottky base clamps','BAT54WS',footprint='Diode_SMD:D_SOD-323')
     sh.text('Driver supplies / rail entry / PON conditioner',300,7,1.3,True)
     for i,ref in gates.items():
-        sh.place('HP21xx:74ACT04SCX',310+i*22,29,{'7':'GND','14':'HP_5V'},'HP output hex inverters',value='ACT04',unit=7,ref=ref,compact=True,footprint='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm')
+        sh.place('HP21xx:74ACT04SCX',310+i*22,29,{'7':'GND','14':'HP_5V'},'HP 21xx output hex inverters',value='ACT04',unit=7,ref=ref,compact=True,footprint='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm')
         sh.c(310+i*22,53,'HP_5V','GND','ACT04 local supply bypass','100n')
     edge={str(i):None for i in range(1,87)}
     for c in hp: edge[str(c['contact'])]='HP_C'+str(c['contact'])
     for pins,net in [([1,2,85,86],'GND'),([39,40],'HP_5V'),([47,48],'HP_N2V'),([43,44],'HP_P12V'),([69,70],'HP_N12V')]:
         for n in pins: edge[str(n)]=net
-    sh.place('HP21xx:HP_EDGE_86',354,126,edge,'Integrated PCB and HP card-edge fingers',value='HP edge / logical numbering',footprint='',review='Verify physical finger numbering/orientation against mechanical PCB; +28V unused')
+    sh.place('HP21xx:HP_EDGE_86',354,126,edge,'Integrated PCB and HP 21xx card-edge fingers',value='HP 21xx edge / logical numbering',footprint='',review='Verify physical finger numbering/orientation against mechanical PCB; +28V unused')
     # PON is raw HP contact 66; a separate protocol receiver above also reads it.
     sh.r(305,204,'HP_C66','PON_SER','PON input and reference-bias resistors','470')
     sh.two('Diode:1N4148WS',326,204,'PON_SER','PON_RESET_N','PON signal diodes','4148WS',footprint='Diode_SMD:D_SOD-323')
@@ -572,7 +572,7 @@ def mcu_sheet(sh,mc,mcn):
         sh.place('Connector_Generic:Conn_01x02',264+i*24,25,{'1':'+3V3_MCU','2':net},'BOOT0 and DEV jumper headers',value='BOOT0' if i==0 else 'DEV',footprint='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',review='Confirm accepted header dimensions and shunt height')
     for i,net in enumerate(['MCU_BOOT0','MCU_BOOT1','DEV_MODE']): sh.r(209+i*22,80,net,'GND','BOOT0 BOOT1 and DEV pull-downs','10k')
     # Hardware HP presence and power-aware PON reset gate.
-    sh.place('HP21xx:MMBT2369ALT1G',219,110,{'1':'HP_SENSE_B','2':'GND','3':'HP_ABSENT'},'HP power detector transistor',value='2369A',footprint='Package_TO_SOT_SMD:SOT-23',compact=True)
+    sh.place('HP21xx:MMBT2369ALT1G',219,110,{'1':'HP_SENSE_B','2':'GND','3':'HP_ABSENT'},'HP 21xx power detector transistor',value='2369A',footprint='Package_TO_SOT_SMD:SOT-23',compact=True)
     sh.r(199,106,'HP_5V','HP_SENSE_B','HP detector base input resistor','47k')
     sh.r(200,125,'HP_SENSE_B','GND','HP detector base discharge resistor','100k')
     sh.r(240,110,'+3V3_MCU','HP_ABSENT','HP detector collector pull-up','10k')

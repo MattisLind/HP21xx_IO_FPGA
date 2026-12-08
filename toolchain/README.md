@@ -218,7 +218,7 @@ An active-low LED will also blink at the same rate, with the on/off phases
 reversed. Package pin numbers are not carrier header positions.
 
 Use the verified onboard LED on P143. The former optional external LED pin P57
-is now assigned to HP data output bit 4; P58 is assigned to HP data output bit
+is now assigned to HP 21xx data output bit 4; P58 is assigned to HP 21xx data output bit
 12. Do not attach an LED to these allocated bus pins.
 
 The divider toggles after 25,000,000 clock cycles: 0.5 seconds on, 0.5 seconds
@@ -368,7 +368,7 @@ see the [SPI flash wiring and programming guide](FLASH.md).
 
 ## HP13210 controller port
 
-Run `make controller-sim` for 50 MHz HP bus protocol tests with the backend
+Run `make controller-sim` for 50 MHz HP 21xx bus protocol tests with the backend
 disabled and with a mock backend. `make controller-smoke` implements the full
 controller in ISE with a 20 ns clock constraint and runs DRC without generating
 a downloadable image. See the [controller port guide](../fpga/hp13210/README.md)

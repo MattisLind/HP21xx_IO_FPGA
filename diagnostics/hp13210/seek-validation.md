@@ -4,7 +4,7 @@ This describes the FIFO implementation retained by the `working` tag. The
 experimental branch replaces request delivery with [per-drive seek slots](seek-mailboxes.md).
 
 The controller now requests backend service when a SEEK address is accepted,
-and raises the HP command flag when the backend writes completion attention.
+and raises the HP 21xx command flag when the backend writes completion attention.
 ADDRESS RECORD still completes immediately after address acceptance.
 
 Extending DSN151302 beyond step 2 exposed related problems that are included
@@ -43,13 +43,13 @@ other drives can proceed independently. Paragraph 3-22 says the interface is
 free for other operations after the second address word is accepted; CLC
 clears the command control flip-flop before another STC,C (paragraph 3-7 note).
 
-The local [HP interface manual](../../requirements/13210-90003_13210A_Disc_Drive_Interface_Kit_May78.pdf)
+The local [HP 21xx interface manual](../../requirements/13210-90003_13210A_Disc_Drive_Interface_Kit_May78.pdf)
 describes delayed SEEK completion in paragraph 3-22, concurrent drives in
 3-22, busy-seek and invalid-address checks in 3-23, and Busy timing in 3-45.
 
 ## Regression coverage
 
-`make controller-sim` covers 22 combinations of backend enable, HP pulse
+`make controller-sim` covers 22 combinations of backend enable, HP 21xx pulse
 width/phase, chip-select handling, and early FSMC writes. Added checks cover:
 
 - Completion flag/attention ordering on all four drives.

@@ -15,7 +15,7 @@ Selected main parts are XC6SLX9-2TQG144C/C27408, STM32F407VGT6/C12345,
 GD25Q16ESIG/C2693492, SD-106M/C266603, USB-C/C165948, GOODWORK USB ESD/
 C21713975, SN75185DWR/C2671047, LAN8720A/C45223 and HR911105A/C12074.
 **One YXC 50 MHz source/C5203552** feeds **CDCLVC1104PWR/C485518**; outputs
-Y0/Y1/Y2 feed FPGA P56, PHY CLKIN and MCU PA1. Source/fan-out are HP-powered
+Y0/Y1/Y2 feed FPGA P56, PHY CLKIN and MCU PA1. Source/fan-out are powered by the HP 21xx
 and independent of MCU/FPGA firmware. The MCU retains its independent 8 MHz
 crystal for USB-only operation.
 
@@ -23,10 +23,10 @@ All three **TLV62569DBVR/C141836** bucks use **SRP5030T-2R2M/C1329375**
 2.2 µH inductors (35 mΩ, 5.5 A Irms, 9 A Isat), 4.7 µF X7R inputs,
 100 nF HF bypass, 22 µF X5R outputs and EN-to-VIN 0 Ω links. Feedback:
 330 kΩ / 73.2 kΩ for both 3.3 V rails; 100 kΩ / 100 kΩ for 1.2 V.
-Two **MDD SS14/C2480** diodes OR HP/USB to the separate MCU regulator.
-The shared HP 3.3 V allocation is **1.2134 A**, including a 50 mA clock and
-200 mA PHY/magnetics/LED allowance. Partial HP 4.85 V input is about
-**2.13 A**, before HP output collectors/pendant. The RS-232 ±12 V allowance
+Two **MDD SS14/C2480** diodes OR HP 21xx/USB to the separate MCU regulator.
+The shared HP 21xx 3.3 V allocation is **1.2134 A**, including a 50 mA clock and
+200 mA PHY/magnetics/LED allowance. Partial HP 21xx 4.85 V input is about
+**2.13 A**, before HP 21xx output collectors/pendant. The RS-232 ±12 V allowance
 is **50 mA per rail** for three loaded transmitters. Validate final layout,
 effective capacitance, startup and thermal/current limits.
 
@@ -52,7 +52,7 @@ MCU debug is SWD only, via **2×10, 2.54 mm right-angle ST-LINK header**
 (Samtec TST-110-04-L-D-RA). PA15/PB3/PB4 are GPIO; no SWO/parallel trace.
 Pendant jack: **Würth 615004143821**, right-angle 4P4C. SN75185 driver1/RX1
 serve it; spare two TX/four RX channels reach wire-wrap and the external/top
-HP I/O connector. Use **SN74LVC2G125DCUR/C21404** for pendant isolation and
+HP 21xx I/O connector. Use **SN74LVC2G125DCUR/C21404** for pendant isolation and
 **SN74LVC125APWR/C7813** for the four spare RX logic-level translations.
 Final cable/connector contacts and +5 V protection budget remain to allocate.
 
@@ -66,7 +66,7 @@ stays on conditioned PON. HSWAPEN/P144 and SUSPEND/P73 are grounded.
 One SD-root **`/HP21xx_IO_FPGA.cfg`** serves loader and application:
 `[profile] name=hp13210` selects `[hp13210]`. Firmware work remains to
 implement; installed prototype behavior is recorded separately below.
-The four schematic sheets remain FPGA; STM32/peripherals; HP; expansion.
+The four schematic sheets remain FPGA; STM32/peripherals; HP 21xx; expansion.
 
 ## BOTH failed: preserved SWD/JTAG capture — 2026-10-30, latest
 
@@ -87,13 +87,13 @@ Common supply/reset problem remains hypothesis; need startup rail/reset captures
 ## Widespread cold-start failures / power investigation — 2026-10-30
 
 User reports most power cycles fail FPGA, STM32, or both; both starting is rare,
-but normal operation works once started. Both use shared supply from HP; voltage
+but normal operation works once started. Both use shared supply from HP 21xx; voltage
 not yet confirmed. USB disconnected during latest tests, so USB backfeed is not
 the explanation for those runs. Shared supply/reset timing is a hypothesis,
 not established. Read-only ST-Link check (NO halt/reset/setting changes):
 FLASH_OPTCR0x0fffaaed -> BOR_LEV0x0c = OB_BOR_OFF per ST HAL header;
 RCC_CSR0x0e000000. Log build/sd-media-recovery/read-power-config.log.
-Need confirm HP rail/input wiring, delayed reset experiment, scope local rails
+Need confirm HP 21xx rail/input wiring, delayed reset experiment, scope local rails
 and NRST/FPGA PROGRAM_B, INIT_B, DONE. No BOR option changes made.
 AMD UG380 power-on precautions explicitly cover FPGA starting before SPI flash
 is ready, including different regulator ramps from a common supply.
@@ -110,23 +110,23 @@ BIN verified against ready image. Exact cause of early fault NOT established.
 Preserved cold-full-sram.bin, inspect-cold/fault/vectors.log, cold-fault-result.json.
 Warm reset only (no reflash/FPGA changes) restored CDC and SD: attempts1/failures0,
 all4READY, errors0. Status cold-fault-warm-reset-status.txt. USB opened briefly
-then closed; HP serial untouched. MCU now running; user has not rerun diagnostics.
+then closed; HP 21xx serial untouched. MCU now running; user has not rerun diagnostics.
 Do not claim software SD retries solve this separate early cold-start HardFault.
 
 ## SD recovery firmware INSTALLED — 2026-10-30, latest
 
-User confirmed HP halted and explicitly requested programming. Full512KiB previous
+User confirmed HP 21xx halted and explicitly requested programming. Full512KiB previous
 STM32 flash backed up and verified by stm32_disk.py program; new ELF
 b30734fe203fe91782d34b88a213d09d01356d73645f18d2570849ef1c2534a5
 programmed, verified OK, reset/run. BIN74c4fab63a17a4fc396557e9a9033bdf25e86f4b2ee3d1d0aed29ba718ab34fc.
 USB startup: SD mounted1, attempts1/failures0/removals0; all4READY;
 commands/errors/trace_dropped0. Boot traces N0..N3 then SD/CF/R0..R3 confirm
 initial offline-to-ready publication. STM32 USB opened briefly for status and
-closed afterward; HP serial port untouched. No FPGA access or SPI changes.
+closed afterward; HP 21xx serial port untouched. No FPGA access or SPI changes.
 Receipts build/stm32-disk/programmed.json and build/sd-media-recovery/installed.json;
 startup transcript build/sd-media-recovery/installed-startup-status.txt.
 Candidate tests below passed before install. Cold power-cycle and physical card
-removal/reinsertion acceptance are still PENDING; no HP diagnostic on new firmware yet.
+removal/reinsertion acceptance are still PENDING; no HP 21xx diagnostic on new firmware yet.
 
 ## SD recovery candidate preparation — 2026-10-30 (subsequently installed above)
 
@@ -147,8 +147,8 @@ Final ARM build and ASan/UBSan backend/recovery/SD-driver tests PASS.
 Ready artifacts build/sd-media-recovery/ready/; result.json records hashes.
 Build uses PATH to build/stm32-tools/python/cmake/data/bin and PYTHON=
 build/stm32-tools/python-runtime/cpython-3.12.15-linux-x86_64-gnu/bin/python3.
-No hardware testing of recovery yet. Never remove media during HP writes as a
-routine test; use stopped HP and disposable images for reinsertion acceptance.
+No hardware testing of recovery yet. Never remove media during HP 21xx writes as a
+routine test; use stopped HP 21xx and disposable images for reinsertion acceptance.
 
 ## Cold-power diagnostic E50 — 2026-10-30, later update
 
@@ -157,7 +157,7 @@ This cold boot SUCCEEDED for FPGA: read-only JTAG STAT373c, DONE high, without
 FPGA reload, reset, or flash write. Xilinx dongle RAM firmware alone initialized.
 STM32 USB reports SD/FAT mount failed, E11, all4OFFLINE, commands/errors0.
 Firmware setup calls images.mount() once; no automatic retry. Reset STM32 only
-while HP halted at E50: FAT mounted, all4READY, commands/errors/dropped0.
+while HP 21xx halted at E50: FAT mounted, all4READY, commands/errors/dropped0.
 FPGA remained untouched throughout. This establishes a cold-start SD mount
 problem; readiness/power timing is plausible but exact cause unproven.
 Evidence build/spi-mailboxes/cold-boot-result.json and cold-sd-retry-status.txt.
@@ -183,15 +183,15 @@ Controller was booted clean again via JPROGRAM and STM32 reset/run. FAT mounted,
 all four drives READY, commands/errors/dropped0, CSR/request/command/RAR0,
 last_error none, verified through USB status twice. STM32 firmware unchanged.
 Serial capture PID7969 reconnects both ports; logs build/serial-logs/20261030T191053Z/.
-HP FTDI AH01E1EM at2400/7E2; STM32 CDC at115200/8N1. Xilinx RAM cable firmware
+HP 21xx FTDI AH01E1EM at2400/7E2; STM32 CDC at115200/8N1. Xilinx RAM cable firmware
 initialized after reconnect with Linux fxload -t fx2 -D <discovered USB node> -I
 build/firmware/xusb_emb.hex. Reidentify USB nodes each time.
-Receipt build/spi-mailboxes/controller-installed.json. HP diagnostic rerun started at P002000/S000000 with data14/command15.
+Receipt build/spi-mailboxes/controller-installed.json. HP 21xx diagnostic rerun started at P002000/S000000 with data14/command15.
 Captured LONG PASS0001, heads0/1, unit00, 0000errors. User subsequently
-reported stopped. No second PASS or HP error captured. Final USB status: all4READY,
+reported stopped. No second PASS or HP 21xx error captured. Final USB status: all4READY,
 commands68299, backend errors4, last_errorE06 (cylinder mismatch),
 trace_dropped310302 (E99 trace overflow), READmax6us/WRITEmax13us.
-These backend counters do not replace the HP diagnostic verdict. Final transcripts
+These backend counters do not replace the HP 21xx diagnostic verdict. Final transcripts
 under build/spi-mailboxes/diagnostic-final-*.txt; neither board reset afterward. Keep cold boot issue separate
 from diagnostic acceptance. STM32 is RUNNING, not halted.
 
@@ -200,9 +200,9 @@ from diagnostic acceptance. STM32 is RUNNING, not halted.
 ### Experimental mailbox FPGA PASSED; code review completed
 
 Current branch fpga-rework-experimental, commit32ed30c ("Experimental also
-works"). Saved HP log contains LONG PASS0001 and0002, both0000errors, unit00
+works"). Saved HP 21xx log contains LONG PASS0001 and0002, both0000errors, unit00
 heads0/1; user confirmed this version worked. Installed FPGA/STM32 images are
-unchanged from the setup below. Do not infer the current HP RUN state from this
+unchanged from the setup below. Do not infer the current HP 21xx RUN state from this
 review: only saved logs were read, with no hardware access.
 
 Fresh review: diagnostics/hp13210/code-review.md. No production RTL/firmware
@@ -238,7 +238,7 @@ build/step47-investigation/address-qualified-ready/controller.bit for rollback.
 
 ### Experimental per-drive request slots; prior software-only validation
 
-User committed stable result as d6b9a8d and tagged `working`. HP log confirms
+User committed stable result as d6b9a8d and tagged `working`. HP 21xx log confirms
 LONG PASS0001..0004, each0000errors, unit00 heads0/1; user then requested an
 orderly stop with S100000. HLT102004 at001433, P001434, A100000 matches ENDST.
 Stable loaded FPGA remains f3be9b... and STM32 ELF f006ce15... (4MHz SDIO).
@@ -282,7 +282,7 @@ fresh P002000/S000000 RUN, halt at failure and Done; result PENDING.
 Captures20261029T062605Z and temporary inhibitors34596/38734 remain active.
 AfterDone copy read-address-qualified-trace.tcl, change output backend filename
 to sdio4-run-backend-sram.bin, save stdout sdio4-run-trace.log. Use WITHOUT RESET.
-Preserve latest HP text, SRAM and HAL SD error if any; script leaves STM halted.
+Preserve latest HP 21xx text, SRAM and HAL SD error if any; script leaves STM halted.
 
 ### Address glitch fixed physically; prior SD write underrun at cylinder66
 
@@ -334,7 +334,7 @@ software writes redirected to addressF. Frozen stateC044. Trace at trigger0:
 AD transitions4->FFFF while NADV/NOE pulse low20ns with NWE low. Raw address
 latch overwrites address4 withF; write_active resets/restarts atF. This accounts
 exactly for1024-954. Evidence loss-recorder-run-{trace.log,trace.csv,hp.txt,
-backend-sram.bin}. STM32 currently HALTED; HP halted; ae2d81... still installed.
+backend-sram.bin}. STM32 currently HALTED; HP 21xx halted; ae2d81... still installed.
 
 Production and recorder now require stable address phase over two50MHz samples
 before latching AD or clearing write active/done. Captured NADV+NOE20ns pulse
@@ -371,7 +371,7 @@ C++ position/length2048/2048bytes. Recorder state0032, NO_FROZEN_TARGET_TRACE:
 the earlier DATA-commit/old-flag-high fault did not recur, but89 software words
 have no decoded FPGA DATA commit. Evidence read-qualified-run-trace.log and
 read-qualified-run-backend-sram.bin under build/step47-investigation.
-STM32 left HALTED, HP halted. Current installed9ba36674... unchanged.
+STM32 left HALTED, HP 21xx halted. Current installed9ba36674... unchanged.
 Passive recorder triggers for unexpected write address and an
 uncommitted write at next NADV address phase, plus per-register write histogram
 are now installed (see latest section).
@@ -389,11 +389,11 @@ FAT mounted, all4READY, commands/errors/dropped0, CSR/request0000. No flashwrite
 User asked for P002000/S000000 RUN, halt at failure, replyDone; result PENDING.
 
 Last target run: step47 E13 **0944/1024**, E64 STATUS000041 versus000000,
-CYL0 HEAD1 SECTOR16 UNIT0. DATA commits944, events944, HP inputs944 while
+CYL0 HEAD1 SECTOR16 UNIT0. DATA commits944, events944, HP 21xx inputs944 while
 C++ position/length2048/2048 bytes. Evidence target-run-trace.log,
 target-run-waveform.csv, target-run-backend-sram.bin under step47-investigation.
 Waveform shows NOE low20ns while NWE low during DATA write, false read-DATA
-ack clears IRQ/sets flag buffer380ns before real completion; HP flag rises340ns
+ack clears IRQ/sets flag buffer380ns before real completion; HP 21xx flag rises340ns
 early. Permanent overlap regression FAILS old core, PASSES fixed core.
 Production and recorder now require NWE high and two read-window samples before
 read side effects; bus output release remains immediate. Physical acceptance pending.
@@ -418,7 +418,7 @@ stable-release fix is NOT a complete disk diagnostic solution.
 
 Installed targeted recorder FPGA809a8bbe8740d9c3cd424efe58e48f67a23c01a674e72f8b27170104d9854089
 in SRAM (7.595ns). SAME stable-release protocol logic; passive per-READ global
-DATA commit/event counters and256-sample AD/control/HP flag recorder added.
+DATA commit/event counters and256-sample AD, control and HP 21xx flag recorder added.
 Trigger: cylinder0/head1/sector16 READ completion while old data flag high.
 All22 variants +mirror/counter/trace unit test PASS. STM32 halt/load/FSMC/reload,
 unchanged BIN verified/reset/run, all4READY/idle zero counters. No flash writes.
@@ -452,7 +452,7 @@ remove when diagnostic session ends. Kernel/logind evidence under
 `build/step47-investigation/usb-suspend-*.log`.
 
 Retained final-fix run counters955 DATA events/HPinputs/dataSTC, flagbusy37;
-C++ SRAM2048/2048 bytes. Latest HP console text was LOST during USB outage.
+C++ SRAM2048/2048 bytes. Latest HP 21xx console text was LOST during USB outage.
 User reports A=64 B=4 M012135 HLT102001. This is NOT a diagnostic pass.
 Fast SRAM-only tests (no flash changes) subsequently passed8192 scratch,
 8192 jittered scratch, and8192 jittered DATA/mirror tests; DATA global commits
@@ -465,7 +465,7 @@ capture. Restored EXACT fixed+counter image9e623d70... from
 FSMC checks PASS/reloaded, unchanged STM32 BIN verified/reset/run. No flash
 writes. Fresh FAT/all4READY, commands/errors/dropped0, CSR/request0000.
 Both ports active in20261029T062605Z. User asked to run P2000/S0, RUN, leave
-HP halted at failure, replyDone. Pending. Read normal passive counters WITHOUT
+HP 21xx halted at failure, replyDone. Pending. Read normal passive counters WITHOUT
 RESET after reply usingread-counters.tcl. DO NOT load current
 `build/step47-instrumented-board/controller.bit` blindly: it is the temporary
 DATA-scope image; the verified ready/ image is the actual restored one.
@@ -476,14 +476,14 @@ Latest user replied Done to the fixed-image retry request. No new H0 or disk
 commands were captured after final fixed image installation; latest visible
 console failure remains historical guard-image step26/E47. Both serial ports
 disconnected2026-10-29T07:39:06Z (08:39 Stockholm). Fresh host lsusb/by-id shows
-HP FTDI, STM32 CDC, ST-Link and Xilinx cable all absent. Monitor PID5994 is
+HP 21xx FTDI, STM32 CDC, ST-Link and Xilinx cable all absent. Monitor PID5994 is
 alive, waiting to reconnect. Do NOT claim final fixed image passed/failed disk
 diagnostics. Its halted8192-transaction scratch stress passed0 errors.
 
-User asked to reconnect hub, keep HP halted, and report whether FPGA/HP power
+User asked to reconnect hub, keep HP 21xx halted, and report whether FPGA/HP power
 was interrupted. Reply pending. If FPGA stayed powered, preserve/read counters
 WITHOUT RESET first. If FPGA lost power, SRAM image lost: reload fixed image
-via normal halt/FSMC/reload/STM verify-reset flow once HP halt is established.
+via normal halt/FSMC/reload/STM verify-reset flow once HP 21xx halt is established.
 Production fixed503f63a2... and instrumented fixed9e623d70... both available in
 verified `build/step47-investigation/hp13210-fsmc-stable-release-ready.zip`.
 Current hardware power state unknown; previous all4READY status is historical.
@@ -494,7 +494,7 @@ No hardware changes in this check. Latest result receipt updated accordingly.
 ### FSMC address/data release fault captured; stable-release fix INSTALLED
 
 Latest guarded run stopped earlier at step26/E47: word35=000004 instead of
-137752, but FPGA/HP both128 words. Scratch stress reproduced address000E
+137752, but FPGA and HP 21xx both reported 128 words. Scratch stress reproduced address000E
 substitution (3/512); two-sample write-window candidate failed65/8192 and was
 rejected. On-FPGA waveform recorder captured NWE high for one20ns sample at
 address/data transition, while AD changes000E->F77F, followed by real data
@@ -510,7 +510,7 @@ step47 replay cases PASS (50MHz FPGA, CPU9/poll200ns; CPU19/poll8us).
 
 All4READY/FAT, commands/errors/dropped0, CSR/request0000 after stress/resume.
 Both captures active20261029T062605Z. User asked to run P2000/S0 again and
-leave HP halted. Next read console +passive counters via read-counters.tcl,
+leave HP 21xx halted. Next read console +passive counters via read-counters.tcl,
 without resetting; current debug bank is again eight counters, not trace RAM.
 Physical diagnostic acceptance pending. Production bitstream503f63a2...
 (7.213ns) built/validated, NOT installed; instrumented fixed bitstream remains
@@ -522,7 +522,7 @@ and waveform/stress evidence. Older candidate paragraphs below are historical.
 ### Step47 counter evidence; write-once FPGA candidate INSTALLED, retry pending
 
 Counter rerun: E13 0936/1024, status000041. FPGA counted1179 DATA completion
-events but936 HP inputs and936 accepted data STC. Flag-busy177, CLF overlap0,
+events but936 HP 21xx inputs and936 accepted data STC. Flag-busy177, CLF overlap0,
 IRQ-full0, rawSTC937. C++ SWD SRAM snapshot confirms2048/2048 byte transfer
 position/length (1024 logical stages), head1/sector16. Evidence under
 `build/step47-investigation/physical-counters.log` and `backend-sram.*`.
@@ -538,9 +538,9 @@ reloaded, existing STM32 BIN verified at08000000, reset/run. Initial ELF verify
 attempts failed before restart; final BIN flash verification explicitly PASS.
 No STM32 flash write or SPI flash write. All4READY/FAT, commands/errors/dropped0,
 CSR/request0000. Captures active20261029T062605Z. User asked for P2000/S0 rerun,
-leave HP halted, reply Done. Next read passive counters without reset using
+leave HP 21xx halted, reply Done. Next read passive counters without reset using
 `build/step47-investigation/read-counters.tcl`; compare staged events to1024,
-HP inputs/data STC and console word count. Full receipt `result.json` nearby.
+HP 21xx inputs/data STC and console word count. Full receipt `result.json` nearby.
 
 ### Step47 investigation — temporary passive-counter FPGA installed
 
@@ -558,7 +558,7 @@ load/FSMC/reload, then existing17f81beb... ELF verified/reset/run without flash
 write. SPI flash untouched. FAT/all4READY, commands/errors/dropped0, idle
 CSR/request0000. Both captures remain active in20261029T062605Z.
 
-User asked to rerun P002000/S000000 and leave HP halted. After failure, collect
+User asked to rerun P002000/S000000 and leave HP 21xx halted. After failure, collect
 fresh USB status, then halt STM32 WITHOUT RESET and run
 `build/step47-investigation/read-counters.tcl` via OpenOCD. Debug registers
 CPU0x60000020..3C stride4: staged,HPinputs,dataSTC,flagBusy,flagCLF,irqFull,
@@ -575,12 +575,12 @@ step46 WRITE correction passed; full diagnostic still fails. Final STM32 trace
 RD/EC/CM. Fresh status: all4READY, commands71/errors3/dropped0, CSR0040,
 request00C0, command2000, RAR0030, last_errorE06, READmax6us/WRITEmax3us.
 Evidence `build/step46-download/install/retest/`. Both captures remain active.
-No hardware changes or HP inputs during this check. Step47 cause uninvestigated.
+No hardware changes or HP 21xx inputs during this check. Step47 cause uninvestigated.
 
 ### Step46 FPGA/STM32 INSTALLED — ready for diagnostic retry
 
-User confirmed HP halted. Both serial ports captured under
-`build/serial-logs/20261029T062605Z/` (HP FTDI AH01E1EM at2400/7E2;
+User confirmed HP 21xx halted. Both serial ports captured under
+`build/serial-logs/20261029T062605Z/` (HP 21xx FTDI AH01E1EM at2400/7E2;
 STM32 CDC378035813433). Xilinx cable RAM firmware initialized; JTAG
 XC6SLX9 ID24001093 detected. Verified package checksums and STM32 source/build
 fingerprints. STM32 halted, FPGA SRAM loaded with1c7f3790..., FSMC scratch
@@ -591,8 +591,8 @@ repository flow after fresh verified512KiB backup; see
 program/reset without card changes: two fresh reports FAT mounted, all4READY,
 commands/errors/dropped0, CSR/request0000, last_error none.
 Installation receipt `build/step46-download/install/installed.json`.
-No HP console input sent. Physical step46 acceptance remains PENDING.
-Keep FPGA powered. Reload diagnostic if HP memory lost; configured normal
+No HP 21xx console input sent. Physical step46 acceptance remains PENDING.
+Keep FPGA powered. Reload diagnostic if HP 21xx memory lost; configured normal
 restart P002000/S000000, data14/command15 octal.
 
 ## Current hardware and capture — 2026-10-28
@@ -612,13 +612,13 @@ Follow the package README for reconnection, cable firmware, capture, STM32 halt,
 FPGA SRAM load/FSMC/reload, then repository STM32 program with fresh verified
 512KiB backup, image verification/reset and FAT/all4 READY/idle checks. Unlike
 step35, STM32 must be updated: new ELF differs from installed5c509335....
-SPI flash remains untouched. HP diagnostic must be reloaded if power lost its
+SPI flash remains untouched. HP 21xx diagnostic must be reloaded if power lost its
 memory. This package supersedes step35 for tomorrow's retry.
 
 
 ### Step46 root cause and STM32 correction — OFFLINE, NOT programmed
 
-User is powering down HP/dongles; continue offline. Step46 writes each track
+User is powering down HP 21xx/dongles; continue offline. Step46 writes each track
 in thirds (0–7,16–23,8–15). Head1/sector16 +1024 words exactly fits the
 cylinder. STM32 incorrectly raised EOC at the last valid word (status000041),
 instead of waiting for demand beyond the boundary. Existing CPU/SV model
@@ -640,9 +640,9 @@ Corrected CPU/SV timing model passes through step46 at200ns/8000ns polling.
 SIMH comparison steps34/35/46 and section1 PASS. Aggregate evidence receipt:
 build/step46-investigation/result.json.
 Step35 zip remains the previous release, not corrected step46 firmware.
-FPGA SRAM is volatile: reload step35 FPGA after power loss; HP diagnostic
-memory also needs reloading after HP power loss. Use backup/verify firmware
-programming procedure when hardware is connected and HP halted.
+FPGA SRAM is volatile: reload step35 FPGA after power loss; HP 21xx diagnostic
+memory also needs reloading after HP 21xx power loss. Use backup/verify firmware
+programming procedure when hardware is connected and HP 21xx halted.
 
 Evidence and details: diagnostics/hp13210/write-cylinder-boundary.md and
 build/step46-investigation/. Physical retry still required. No new hardware
@@ -664,7 +664,7 @@ changes during this check. Step46 cause has not yet been investigated.
 
 ### Step35 FPGA INSTALLED — ready for physical retry
 
-HP halt confirmed by user. Initialized Xilinx cable; loaded production READ-CLC
+HP 21xx halt confirmed by user. Initialized Xilinx cable; loaded production READ-CLC
 fix into XC6SLX9 SRAM (SHA256 1c7f3790170f5b56724b706f539eac732951aac8b27703935d741f8b40f02b46).
 STM32 halted during loading; FSMC scratch/attention checks PASS, then FPGA
 reloaded to clear test state. Existing STM32 ELF5c509335... verified over SWD
@@ -687,7 +687,7 @@ noting disconnected dongles. Promoted READ-CLC fix to production RTL with
 permanent regressions. Final READ CLC ends its data phase; a later STC before
 completion sets Overrun and is not sent to STM32 as CSR6. Classification is
 latched for the whole STC pulse. Both command flag AND flag buffer qualify
-completion, including backend completion before HP ENF. Normal20us software
+completion, including backend completion before HP 21xx ENF. Normal20us software
 response window retained; CHECK/WRITE/INIT and final WRITE/INIT STC+CLC work.
 
 All22 controller variants and board/LED tests PASS. New tests reject old RTL
@@ -713,7 +713,7 @@ build/step35-download/prepared.json. Previous artifacts saved under previous/.
 NO hardware/programmer/serial accesses during preparation. Installed FPGA is
 still1557ca2... and installed STM32 is5c509335...; physical step35 still fails
 until the new FPGA is installed and tested. No SPI flash writes. When dongles
-are connected, confirm HP halted, halt STM32 for SRAM load, run FSMC checks,
+are connected, confirm HP 21xx halted, halt STM32 for SRAM load, run FSMC checks,
 reload FPGA to clear test state, verify existing STM32 ELF (reflash with fresh
 verified backup only if needed), reset/run and confirm FAT/all4 READY/idleCSR.
 Normal configured diagnostic restart P002000/S000000. Physical acceptance of
@@ -745,7 +745,7 @@ Do not blindly shorten the timeout: hardware normal READmax17us was observed.
 
 See diagnostics/hp13210/read-overrun.md and build/step35-investigation/result.json
 for detailed evidence, timing, hashes and limitations. SIMH comparison script
-now has explicit step35 coverage. HP remains at the physical step35 failure;
+now has explicit step35 coverage. HP 21xx remains at the physical step35 failure;
 installed images are still1557ca2... FPGA and5c509335... STM32.
 
 ### Physical retry: step34 PASSED; new halt at step35 missing READ overrun
@@ -761,13 +761,13 @@ Trace CHECK/EC/CM advances to READ/TO/CM with no final OV event. Earlier
 step32 WRITE does report OV/ZF/CM. Step35 intentionally forces READ overrun;
 the missing020001 is the next issue. This capture alone does not establish
 why its late read request was not detected. No hardware/code changes made
-during this check. Preserve HP halt for investigation; both captures active.
+during this check. Preserve HP 21xx halt for investigation; both captures active.
 Evidence: build/check-step34/check-dma-update/retest/result.json and raw logs.
 
 ### CHECK optional DMA repair installed — ready for physical diagnostic retry
 
-User confirmed HP halted and authorized installation after validation. STM32
-now offers actual image words during CHECK when HP requests DMA; after DMA
+User confirmed HP 21xx halted and authorized installation after validation. STM32
+now offers actual image words during CHECK when HP 21xx requests DMA; after DMA
 stops, CHECK still completes its count/EOC operation without Overrun. Count0
 remains a no-op; exact remaining sectors succeeds, exceeding them sets EOC.
 The100us data-start guard and20us response wait apply to the optional stream.
@@ -797,7 +797,7 @@ verified512KiB backup and flash receipt. Built/programmed ELF hashes match.
 
 Fresh post-reset USB: FAT mounted, all4 READY, commands/errors/dropped0,
 CSR0000, seek-completion-valid0, startup100us/response20us. Both serial captures
-remain active. No HP inputs sent. Physical step34 acceptance is PENDING with
+remain active. No HP 21xx inputs sent. Physical step34 acceptance is PENDING with
 this firmware; earlier physical failure was the previous image. Restart the
 already configured diagnostic normally at P002000/S000000, then RUN.
 Installation evidence/receipt: build/check-step34/check-dma-update/.
@@ -860,7 +860,7 @@ don't fabricate128 data transfers or patch diagnostic to force a pass. Need
 trace this path in the now hardware-matching CPU model. Both captures active.
 
 User explicitly requested installation. Production core now suppresses the
-STM32 DATA-read contribution to HP data flag for CHECK only. Permanent test
+STM32 DATA-read contribution to HP 21xx data flag for CHECK only. Permanent test
 fails on old RTL, passes across22 controller variants; READ/WRITE/INIT still
 request DMA, CHECK CSR6 clears, command completion retained. Board/LED tests
 and22 Python tests pass. ISE board build meets50MHz; min period7.543ns.
@@ -880,7 +880,7 @@ prints E13 0000 WORDS TRANSFERRED0128 EXPECTED rather than one unwanted word.
 The phantom transfer is removed, but remaining DMA/completion behavior needs
 investigation. Do not claim full step34/diagnostic acceptance. User explicitly
 told this before installation. Next physical run from P002000/S000000 will
-determine actual result. No HP inputs or panel actions during installation.
+determine actual result. No HP 21xx inputs or panel actions during installation.
 
 Receipt build/check-step34/install/installed.json records sources/log hashes,
 JTAG load, FSMC checks, STM verification, fresh status and CPU limitation.
@@ -889,14 +889,14 @@ See diagnostics/hp13210/check-data.md. Hardware test pending.
 
 ### Current response/startup timing revision — installed and verified
 
-User confirmed HP halted. Reloaded unchanged FPGA f9d066... into volatile SRAM
+User confirmed HP 21xx halted. Reloaded unchanged FPGA f9d066... into volatile SRAM
 with STM32 halted, then backed up/verified512KiB old STM32 flash and programmed,
 verified/reset new49ae577... ELF. Backup:
 build/stm32-disk/backups/before-disk-backend-20261028T171843073236Z.bin.
 Fresh USB status confirms100us data start/20us response wait, all4READY,
 FAT mounted, commands/errors/dropped0, CSR0000, observed response maxima0.
-Capture PID8619 still owns HP /dev/ttyUSB4 at2400/7E2 and STM32 /dev/ttyACM0;
-USB reconnected automatically, no ACL repair needed. No HP input sent during
+Capture PID8619 still owns HP 21xx /dev/ttyUSB4 at2400/7E2 and STM32 /dev/ttyACM0;
+USB reconnected automatically, no ACL repair needed. No HP 21xx input sent during
 update. SPI flash untouched. Already configured: normal restart P002000/S0.
 P100/S14 is the separate I/O configuration entry, not the normal restart.
 Physical run now reaches step34; full diagnostic acceptance remains pending.
@@ -910,7 +910,7 @@ H51 CYL0000 HEAD01 SECTOR21 WORD COUNT0128 UNIT00. Fresh status40commands,
 CSR0040. Trace step32 WR/TO/OV/ZF/CM, step33 WR/EC/CM, step34 CK/EC/CM.
 
 Found/reproduced in isolated production-RTL simulation: any STM32 DATA read
-reasserts HP data flag, including CHECK sector-count consumption. That creates
+reasserts HP 21xx data flag, including CHECK sector-count consumption. That creates
 an unwanted DMA request in step34, which arms READ DMA to catch a misdecoded
 CHECK opcode. Manual3-28 says CHECK performs no data transfers. Isolated
 candidate gates stm32_read_7900_data_negedge with ~command_is_check_data ONLY
@@ -920,7 +920,7 @@ sets command flag. Production RTL NOT changed; bitstream/firmware NOT rebuilt
 or reprogrammed during this check. Candidate needs permanent regression test,
 full CPU step34 validation and normal RTL/build checks before hardware use.
 Evidence/candidate under build/check-step34/, result.json includes source/log
-hashes, HP console and fresh STM32 status. User told to keep HP halted.
+hashes, HP 21xx console and fresh STM32 status. User told to keep HP 21xx halted.
 
 Earlier reported A64/B4 after update: console at17:20:34Z says H46 READ
 IN STEP26; E64 STATUS IS040001 SHOULD BE000000; same E47 word8 mismatch as
@@ -991,25 +991,25 @@ questions skipped and diagnostic ran. STM32 trace:14commands/2errors,
 two WR/TO/CM then RD/TO/OV/CM. E03/E02 occurred in seek tests as expected.
 This implicates overly tight6us response timeout/firmware timing, but actual
 hardware interword latency has not been measured. No further firmware or
-FPGA changes made. User told to leave HP halted; preserve current raw logs.
+FPGA changes made. User told to leave HP 21xx halted; preserve current raw logs.
 Physical overrun acceptance FAILED; fix normal-transfer regression before
 claiming step32 timing correction works. Both serial captures remain active.
 
 Latest user retry after installation: diagnostic did not start correctly.
-NO new HP bytes captured; HP raw remains173bytes containing only the earlier
+NO new HP 21xx bytes captured; HP 21xx raw remains173bytes containing only the earlier
 step32/E64 message. Monitor PID8619 still owns both ports; stty independently
 confirms HP2400/7E2. Fresh STM32 ? report after the failed start: all4 READY,
 commands0/errors0/CSR0000/request0000, so no new backend commands dispatched.
 No reset or additional firmware change during this check. Requested current
-HP P/A/B (octal), RUN/halt state and haltcode to locate where startup stopped.
+HP 21xx P/A/B (octal), RUN/halt state and haltcode to locate where startup stopped.
 Do not claim the overrun update has passed a physical diagnostic run.
 
 Startup follow-up: user starts P=000100/S=000014, expects HLT102074,
-but HP keeps running; manually halted at P=077373. Offline reference
+but HP 21xx keeps running; manually halted at P=077373. Offline reference
 configured.hex has 077372=102316 (SFS16), 077373=027372 (JMP077372),
 077374=102516 (LIA16): configurator terminal-input wait, not inherently
 corrupt memory. Reference terminal SC16 is simulation configuration only;
-need actual HP words before identifying its patched select code. Diagnostic
+need actual HP 21xx words before identifying its patched select code. Diagnostic
 source confirms S low6 bits at P100 are disk DATA select code, so S14 is
 correct and must not be changed to simulator's initial configurator S16.
 Original configurator and DSN151302 ABS records all pass checksums;
@@ -1021,10 +1021,10 @@ Source INIT (Rev1805 part08) only reads switches, patches channel/DMA words,
 and HLT74; it has no terminal-input call. Reference CNFIG pointer at000512
 is012231; INIT012231=015130 calls SWR001130 (switch reader, LIA1).
 Thus unexplained diversion to terminal input persists; reloading DSN151302
-is the next recovery step, keeping S14 for configuration. No HP input sent.
+is the next recovery step, keeping S14 for configuration. No HP 21xx input sent.
 Host-escalated check confirms capture PID8619 still owns both serial ports.
 
-User now explicitly authorizes HP console interaction with configurator:
+User now explicitly authorizes HP 21xx console interaction with configurator:
 line printer NONE, paper-tape input2748,12, then ready diagnostic tape and
 enter 7900 DSN151302. This supersedes receive-only restriction for these
 specific replies. Existing capture still reader, HP2400/7E2 confirmed.
@@ -1032,11 +1032,11 @@ Started build/serial-logs/configurator-replies.py (exec session32211), watching
 NEW hp.raw output from byte173. It sent paced NONE then2748,12 after matching
 prompts at16:47:45Z/16:47:46Z, recorded hp-transmissions.jsonl, and exited
 successfully at DSN prompt. Captured2100,DMA,MPRT,32K MEMORY; both replies
-echoed and accepted. HP now says READY DIAG. INPUT DEVICE and waits at
+echoed and accepted. HP 21xx now says READY DIAG. INPUT DEVICE and waits at
 DSN(,SEQ.DIAG.EXECUT.). User has been asked to ready7900/7901 DSN151302 tape
-on PTR, leave HP running and confirm; DO NOT send DSN before tape readiness
+on PTR, leave HP 21xx running and confirm; DO NOT send DSN before tape readiness
 confirmation. Capture remains active; helper32211 finished. If user chooses
-own terminal instead, release HP capture explicitly.
+own terminal instead, release HP 21xx capture explicitly.
 
 User confirmed tape ready; sent151302+CR paced at16:48:42Z and captured
 its echo. No subsequent console text yet; load completion requires panel
@@ -1081,7 +1081,7 @@ to clear old transfer state before starting new firmware. SPI flash untouched.
 
 New post-reset USB reports confirm FAT/all4 READY, commands/errors0, CSR0000,
 response6us/word6.4us/seek500us. Both monitors remain ACTIVE under
-build/serial-logs/20261028T160755Z/. HP remains halted; restart diagnostic from
+build/serial-logs/20261028T160755Z/. HP 21xx remains halted; restart diagnostic from
 normal beginning. Physical overrun acceptance is PENDING; do not claim step32
 passes until a new run. Evidence/source/log hashes under
 build/write-overrun-investigation/acceptance.json. Aggregate current receipt
@@ -1119,7 +1119,7 @@ overrun correction above. Full diagnostic acceptance remains pending.
 
 ### Connections and reload before that run
 
-User confirmed HP halted and requested latest images and all USB/serial checks.
+User confirmed HP 21xx halted and requested latest images and all USB/serial checks.
 Xilinx cable initialized with known xusb_emb.hex (03fd:000d ->0008); JTAG
 identifies XC6SLX9 0x24001093. ST-Link identifies STM32F407, target3.269V.
 Both validated local images STILL match current source fingerprints; no code
@@ -1135,12 +1135,12 @@ SPI boot flash is still unchanged/old: FPGA load remains VOLATILE and must
 be repeated after a power cycle. No physical diagnostic acceptance yet.
 
 New capture ACTIVE: build/serial-logs/20261028T160755Z/ (monitor-reconnect.py).
-HP FTDI AH01E1EM /dev/ttyUSB4 open at2400 7E2; no HP bytes received while
+HP 21xx FTDI AH01E1EM /dev/ttyUSB4 open at2400 7E2; no HP 21xx bytes received while
 halted. STM32 USB378035813433 /dev/ttyACM0 open; user now belongs to dialout,
 so no per-reset ACL repair needed. Other ttyUSB0-3 belong to laptop modem.
 Repeated fresh USB reports: FAT mounted, drives0-3 READY, zero commands/errors,
 CSR0000/request0000, fixed seek500us. The old CSR0040 pending strobe is gone.
-HP input was not sent and HP remains halted. Ready for normal diagnostic
+HP 21xx input was not sent and HP 21xx remains halted. Ready for normal diagnostic
 startup; investigate startup/entry if it still fails to begin, rather than
 assuming the previous CHECK correction has passed on the physical machine.
 
@@ -1160,14 +1160,14 @@ passed, but the next physical diagnostic attempt did not start. Cause unknown;
 investigate startup/reset state before another firmware change.
 
 Latest USB status after CHECK update showed all4 READY, commands0/errors0,
-CSR0040 (pending old data strobe). No new HP text was captured after the
+CSR0040 (pending old data strobe). No new HP 21xx text was captured after the
 earlier step30 E64 message; no new disk commands were captured after flashing.
 Both serial devices disconnected around22:14 Stockholm time; hardware power
 state was not independently checked. Serial capture is now STOPPED for the
 overnight pause. Logs preserved in build/serial-logs/20261026T205931Z/ and
 summary build/check-data-investigation/overnight-state.json.
 
-Next session: check USB/dongles and HP halt/panel state, reload the FPGA
+Next session: check USB/dongles and HP 21xx halt/panel state, reload the FPGA
 SRAM image if power was cycled (SPI boot flash is still old), then restart
 logging and inspect startup/POPIO, pending data request and diagnostic entry.
 STM32 flash retains CHECK-fixed ELF3f9c7321d0070602162dd5b531d52ce05062e63b9a72e667e17ea1946dd7d9df.
@@ -1178,7 +1178,7 @@ Older "monitors active" paragraphs below describe earlier points this evening.
 ## Current firmware: autonomous CHECK fix installed and verified
 
 User requested the CHECK correction after step30 E64. CHECK now accepts its
-single six-bit sector-count word and completes without dummy HP words or
+single six-bit sector-count word and completes without dummy HP 21xx words or
 per-word STCs. A request exactly covering the remaining two-head cylinder
 succeeds; exceeding it sets EndCylinder before the zero-attention command
 completion write. Zero remains a no-op and missing count still times out E10.
@@ -1188,7 +1188,7 @@ was added. FPGA source/image and 500 us seek delay are unchanged.
 New regression fails on the old backend at the 49-sector EOC assertion and
 passes after the change. Full native ASan/UBSan tests PASS. Added106 CHECK
 cases cover actual step30 counts, every drive/head at sectors0/7/23 on both
-sides of EOC, zero and masked count bits, without artificial HP data strobes.
+sides of EOC, zero and masked count bits, without artificial HP 21xx data strobes.
 ARM build PASS: flash47428 bytes, RAM22700 bytes. Programmed/verified/reset
 new ELF SHA2563f9c7321d0070602162dd5b531d52ce05062e63b9a72e667e17ea1946dd7d9df.
 Verified512KiB backup build/stm32-disk/backups/before-disk-backend-20261026T211030207970Z.bin.
@@ -1199,9 +1199,9 @@ succeeded. Receipt build/stm32-disk/programmed.json matches new build sources.
 User restored the STM32 serial ACL after reset. Both monitors active in
 build/serial-logs/20261026T205931Z/. Two NEW USB reports after programming:
 FAT mounted, drives0-3 READY, zero commands/errors/trace_dropped, seek500us.
-CSR0040 retains an old HP data strobe; HP remains halted. User was asked to
+CSR0040 retains an old HP 21xx data strobe; HP 21xx remains halted. User was asked to
 restart the diagnostic from its normal beginning after the firmware reset.
-Physical step30 acceptance is pending; do not claim it passes on HP yet.
+Physical step30 acceptance is pending; do not claim it passes on HP 21xx yet.
 Evidence/source/test/log hashes: build/check-data-investigation/acceptance.json.
 Aggregate current-image receipt build/hardware-update-20261026.json updated;
 previous receipt preserved as hardware-update-before-check-fix-20261026.json.
@@ -1209,7 +1209,7 @@ previous receipt preserved as hardware-update-before-check-fix-20261026.json.
 ## Latest physical diagnostic: reaches step 30, CHECK DATA missing EOC
 
 After both downloads below, user ran DSN151302 and corrected reported A to
-64 (B=4, same error halt code). Captured HP console gives exact failure:
+64 (B=4, same error halt code). Captured HP 21xx console gives exact failure:
 H22 CYCLIC CHECK IN STEP 30; E64 STATUS IS 000000 SHOULD BE 000041;
 H51 CYL 0000 HEAD 00 SECTOR 00 WORD COUNT 0049 UNIT 00.
 This is later than the former SEEK failure. Trace includes successful seeks,
@@ -1218,25 +1218,25 @@ during the diagnostic's deliberate invalid/busy seek checks; no E04 observed.
 
 Root cause reproduced against the actual C++ backend with NO hardware changes:
 CHECK consumes sector count, then enters the READ-style dummy-word/STC loop.
-HP supplies no per-word strobes for cyclic check, so it times out after one
+HP 21xx supplies no per-word strobes for cyclic check, so it times out after one
 dummy word and completes without advancing to end-of-cylinder. Native repro
 for counts 1,2,4,8,16,32,48,49 shows timeout=1, dummy_words=1, EOC=0 for ALL.
 Diagnostic source 12960-18004 Rev1805 step30 explicitly expects 48 sectors to
 succeed and 49 to set EOC+any-error (octal 000041). Manual paragraphs3-28/29:
-CHECK performs internal sector checks without HP data transfers until count
+CHECK performs internal sector checks without HP 21xx data transfers until count
 exhausted or EOC/error. Thus missing 000041 is explained by CHECK incorrectly
-depending on HP data strobes, not another seek-completion race.
+depending on HP 21xx data strobes, not another seek-completion race.
 
 Evidence/snapshot and native repro under build/check-data-investigation/;
 original live serial logs remain build/serial-logs/20261026T205931Z/.
 This failure was recorded BEFORE the autonomous CHECK fix installed above.
 The former backend emitted a dummy word and timed out; the corrected native
 repro emits no dummy word, no timeout, and sets EOC only for49 in this series.
-HP remains halted; both serial captures active; physical retry is pending.
+HP 21xx remains halted; both serial captures active; physical retry is pending.
 
 ## Current hardware: both updated after power-up (2026-10-26)
 
-User confirmed HP halted and explicitly requested both downloads. Xilinx cable
+User confirmed HP 21xx halted and explicitly requested both downloads. Xilinx cable
 initialized from 03fd:000d to 03fd:0008 using xusb_emb.hex; JTAG identifies
 XC6SLX9 0x24001093. ST-Link identifies STM32F407, 512 KiB flash.
 Latest production controller built for the actual carrier, board/LED sims pass,
@@ -1259,11 +1259,11 @@ fixed seek delay 500 us. This is the firmware with busy-seek recovery fix.
 No physical disk diagnostic or sector-transfer acceptance yet after these updates.
 
 Serial monitors ACTIVE under build/serial-logs/20261026T205931Z/:
-HP console FTDI AH01E1EM /dev/ttyUSB4 at 2400 7E2, STM32 /dev/ttyACM0.
+HP 21xx console FTDI AH01E1EM /dev/ttyUSB4 at 2400 7E2, STM32 /dev/ttyACM0.
 The other ttyUSB0-3 devices belong to the laptop modem. USB reset removed the
 STM32 serial ACL; user restored it with sudo setfacl -m u:mattis:rw /dev/ttyACM0.
-Monitor build/serial-logs/monitor-reconnect.py keeps HP open and retries STM32
-after disconnect/permission changes; sends ? only to STM32, never HP input.
+Monitor build/serial-logs/monitor-reconnect.py keeps HP 21xx open and retries STM32
+after disconnect/permission changes; sends ? only to STM32, never HP 21xx input.
 Aggregate verification build/hardware-update-20261026.json. User can retry
 the diagnostic now. Older 'not downloaded' and SRAM hash paragraphs below
 describe superseded states, not the current running images.
@@ -1290,7 +1290,7 @@ completion times 336.016 ms / 374.394 ms. Forced MAX_MS=1 fails explicitly.
 Original disk/loader files unchanged; simulated writes are not persisted.
 
 Limits: this uses the SystemVerilog backend model, not the C++ ARM image or
-physical HP. Numeric fields in DL are garbled (e.g. CR=;;;;:), also visible
+physical HP 21xx. Numeric fields in DL are garbled (e.g. CR=;;;;:), also visible
 in the reference boot screenshot; their cause/correctness is not established.
 Only labels/headers and return to prompt are checked. A 1 ms console-reply
 experiment failed to reach FMGR at both seek delays; final tests retain
@@ -1301,7 +1301,7 @@ acceptance. See diagnostics/hp13210/rte-boot.md for details.
 
 User authorized changing Verilog and validating seek behavior. The current
 source differs from the SRAM image still running on the board. SEEK now
-requests backend service at RAR acceptance but only raises HP flag on backend
+requests backend service at RAR acceptance but only raises HP 21xx flag on backend
 attention. ADDRESS RECORD remains immediate. Extended tests exposed and fixed
 STATUS suppressing SEEK attention (step21 E10), wrong-drive abort selection, Busy appearing
 too late, and acknowledgements lost under overlapping/wide STC,C strobes.
@@ -1346,8 +1346,8 @@ DSN151302 binary plus the corrected board controller core. See
 diagnostics/hp13210/seek-timing.md and scripts/hp2116_seek_timing.py.
 The script copies sources into ignored build/hp2116-seek-timing/ and never
 edits the reference submodule. Verilator image 5.052 is available locally.
-core-500us.log: step2 RAR done at467560695ns; HP flag at+0.130us with
-attention0; backend captures3038 at+0.760us; HP reads attention0 at+103.360us;
+core-500us.log: step2 RAR done at467560695ns; HP 21xx flag at+0.130us with
+attention0; backend captures3038 at+0.760us; HP 21xx reads attention0 at+103.360us;
 STATUS OTA at+106.860us; completion at+501.870us sees003C/abort1. E21 final
 P012136 A000021 B000004. core-late-capture.log adds2ms backend capture delay:
 startup and step2 requests collapse into one pending bit; first capture003C;
@@ -1357,8 +1357,8 @@ Completed comparisons: core-50us.log reaches cylinder1 in step21 with existing
 flag behavior (short delay hides race). core-completion-only-late.log (500us
 seek,2ms capture) and core-completion-only-4ms.log (4ms seek,no capture delay)
 also reach cylinder1/step21 using a SIMULATION-ONLY change that suppresses
-the early HP flag for SEEK while preserving backend IRQ and ADDRESS RECORD.
-HP flag then rises on worker attention write; delayed capture still reads3000,
+the early HP 21xx flag for SEEK while preserving backend IRQ and ADDRESS RECORD.
+HP 21xx flag then rises on worker attention write; delayed capture still reads3000,
 completion abort0,attention1. These runs intentionally stop at cylinder1;
 they establish step2 progress, NOT full diagnostic acceptance. core-slow-after-
 config.log changes CPU divider1->15 at initialHLT74, after UART configuration;
@@ -1370,7 +1370,7 @@ reference submodule unchanged. Board RTL/firmware untouched by these simulation
 experiments; corrected FPGA is still SRAM-only. Before applying any new board
 change, extend simulation beyond step21 and check command/abort semantics.
 
-500µs experiment result: HP again H44 step02/E21. New capture contains
+500µs experiment result: HP 21xx again H44 step02/E21. New capture contains
 D0 SK / D0 SC, then D0 ?? / D0 E04. Counters2commands/1error, latest
 Command0x003C/RAR0/request0x00C0; completion snapshot valid1/raw0x3000.
 Unlike prior4ms repeat, no SA in this capture; however source startup HLP2
@@ -1406,7 +1406,7 @@ passing at one delay alone does not validate command IRQ/capture semantics.
 No timing parameter or firmware changed in response to this clarification.
 
 
-Latest repeated DSN run: same H44/E21 HP halt, but new STM32 trace D0 SK,
+Latest repeated DSN run: same H44/E21 HP 21xx halt, but new STM32 trace D0 SK,
 D0 SA (seek dispatched then attention suppressed), not new unsupported
 commands. Counters5commands/3errors: error count unchanged from prior run;
 last_errorE04 is historical. Dispatch Command0x3038/RAR0, completion
@@ -1414,7 +1414,7 @@ Command0x003C for drive0. Live OpenOCD read confirms Command0x003C and
 Attention0x0000. Thus drive0 abort was clear at dispatch and set by completion,
 with live opcode replaced from3 to0. Supports early completion/status race;
 exact diagnostic bus timing still to reproduce before altering seek/flag RTL.
-HP halted; no new resets or programming; current corrected SRAM image remains.
+HP 21xx halted; no new resets or programming; current corrected SRAM image remains.
 
 
 After successful standalone SEEK on corrected FPGA SRAM, DSN151302 retry
@@ -1432,7 +1432,7 @@ behavior, so do not modify on speculation; reproduce realistic DSN path first.
 Next useful test: diagnostic-like one-shot without the long settling delay,
 preserving exact attention read and following status sequence, with retained
 IRQ-time command evidence or simulated timelines to locate the race.
-HP halted. Corrected FPGA remains SRAM-only; no power cycle.
+HP 21xx halted. Corrected FPGA remains SRAM-only; no power cycle.
 
 
 Latest hardware acceptance: user reran unchanged seek-once at076000 on the
@@ -1461,7 +1461,7 @@ initial0000; write0000 ->0000; write0001 ->0001 (twice).
 Evidence: build/controller-board/attention-write-hardware.log.
 STM32 was then reset to run; FAT mounts, drives0–3 READY, counters/errors0.
 Both serial captures are active in build/serial-logs/20261026T185220Z/.
-HP remains halted. Next user action: set P076000 and run the existing
+HP 21xx remains halted. Next user action: set P076000 and run the existing
 seek-once program again, expecting P076031/A000001. Full diagnostic still
 pending; do not claim it passes. Existing seek test binary remains valid.
 
@@ -1475,16 +1475,16 @@ No permanent FPGA flash update has been performed for this correction.
 
 
 **Isolated hardware reproducer confirmed:** user set A030000/P076005 and
-single-stepped OTA15 once, then left HP halted. Direct FPGA reads confirmed
+single-stepped OTA15 once, then left HP 21xx halted. Direct FPGA reads confirmed
 Attention0x0000 and Command0x3000. A single OpenOCD halfword write of **zero**
 to Attention CPU address0x6000000C then produced **0x0006**, repeated on
-readback. No HP seek sequence or new firmware was involved. Evidence:
+readback. No HP 21xx seek sequence or new firmware was involved. Evidence:
 `build/stm32-disk/attention-zero-write.log`. This proves the attention write
 path incorrectly adds bits1/2 on a zero-data transaction; the value equals
 AD register address0x6. Strong evidence for multiplexed address/data capture,
 though the precise sampling edge still requires waveform/simulation analysis.
 Current attention is0x0006; do not interpret it as real drive attention.
-HP remains halted after OTA15; no STC, reset, or programming performed.
+HP 21xx remains halted after OTA15; no STC, reset, or programming performed.
 Next: reproduce real FSMC address/write overlap offline, fix write-data
 qualification/latching, regress all affected register writes, then build and
 review before installing FPGA image. A local Icarus package is extracted in
@@ -1498,13 +1498,13 @@ commands=1/errors=0, request0x00C0, dispatch Command0x3000, RAR0;
 completion valid0x1/drive0 raw0x3000 (not aborted). Direct running-target
 OpenOCD halfword reads repeatedly confirm FPGA Attention at0x6000000C
 is0x0007; Command at0x60000004 is0x3000. Therefore extra attention bits
-are present on the FPGA/FSMC side, not merely HP readback corruption.
+are present on the FPGA/FSMC side, not merely HP 21xx readback corruption.
 Strong but unproven candidate: Attention AD address0x6 being OR-latched
 as write data during multiplexed address/data transition; address0x6 OR
 intended drive0 bit0x1 equals observed0x7. Core attention writes are
 level-sensitive while NWE active. Need waveform/simulation or directed
 transport evidence before modifying RTL. Other possible stale/spurious
-writes not yet ruled out. HP remains at standalone halt; preserve state.
+writes not yet ruled out. HP 21xx remains at standalone halt; preserve state.
 Current serial capture: build/serial-logs/20261026T183953Z/ (active).
 SD mount initially failed after reconnect; user confirmed card inserted,
 explicit reset recovered FAT and drives0–3 READY. Xilinx RAM firmware was
@@ -1517,7 +1517,7 @@ at076000–076034, generated by scripts/hp13210_seek_diagnostic.py; listing
 in diagnostics/hp13210/programs/seek-once.lst. It matches diagnostic I/O
 ordering, adds a65536-ISZ settling delay, captures attention in A, and halts
 at076030 (P076031). No following status command. Expected A000001. Six
-related offline tests pass. Not loaded/run on HP yet; no firmware change.
+related offline tests pass. Not loaded/run on HP 21xx yet; no firmware change.
 Attempt to restart serial capture failed: neither FTDI nor STM32 USB is
 currently enumerated (only laptop modem serial devices). Capture is OFF.
 Reconnect hardware and rediscover ports before running the test.
@@ -1525,9 +1525,9 @@ Reconnect hardware and rediscover ports before running the test.
 
 ### End-of-day state — resume here tomorrow
 
-User stopped work on 2026-10-26. HP is halted; the six-word standalone
+User stopped work on 2026-10-26. HP 21xx is halted; the six-word standalone
 command-latch loop at **076000–076005 octal** was examined and is unchanged.
-The user reported the FPGA LED continuously lit even with HP halted; cause
+The user reported the FPGA LED continuously lit even with HP 21xx halted; cause
 not established. Do not dismiss that observation as rapid loop activity.
 Earlier unexpected halt during full-speed execution was not reproduced;
 there is no evidence that the program modified memory.
@@ -1566,13 +1566,13 @@ build/stm32-tools/openocd/xpack-openocd-0.12.0-4/bin/openocd \
 ```
 
 Next: confirm current hardware state, investigate persistent activity LED
-with HP halted, then vary the held command/drive pattern at076005 and compare
+with HP 21xx halted, then vary the held command/drive pattern at076005 and compare
 actual Command readback (mask0xF303) before exercising STC/seek handshakes.
 Do not infer command corruption solely from the missing attention; distinguish
-live-register replacement, FSMC transport, and HP bus decode/timing.
+live-register replacement, FSMC transport, and HP 21xx bus decode/timing.
 Both capture files are under `build/serial-logs/20261026T170849Z/`;
 serial capture is being stopped for the overnight pause. Restart explicitly.
-HP port remains FTDI AH01E1EM /dev/ttyUSB4 at2400 7E2; STM32 CDC /dev/ttyACM0.
+HP 21xx port remains FTDI AH01E1EM /dev/ttyUSB4 at2400 7E2; STM32 CDC /dev/ttyACM0.
 No further firmware changes/programming after the seek-snapshot build.
 The reference submodule is now initialized at the pinned commit. Diagnostic
 source archive and extracted revisions are in ignored build/reference/hp-diagnostics/.
@@ -1581,7 +1581,7 @@ There are uncommitted source/test/documentation changes; preserve them.
 
 Latest retry preparation: first corrected-firmware run failed H44/E21 with
 STM32 `D0 SK D0 SA`; dispatch command=0x3038, RAR=0, commands=1, errors=0.
-HP is halted. Seek completion was changed to sample Command before clearing
+HP 21xx is halted. Seek completion was changed to sample Command before clearing
 seek status, matching the reference. Per-drive completion Command snapshots
 and a validity mask are now reported by USB `?` without extra FSMC reads.
 Native sanitizer tests (including ordering and retained abort/completion values)
@@ -1605,7 +1605,7 @@ Local pinned STM32 dependencies and Python 3.12 live in `build/stm32-tools/`;
 paths are in ignored `config/stm32.local.json`. Build using local CMake on PATH
 and `PYTHON=.../build/stm32-tools/python-runtime/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12`.
 A Python 3.8 relative `__file__` issue in `scripts/stm32_disk.py` was fixed.
-Xilinx firmware loaded; JTAG detects XC6SLX9 ID 0x24001093. HP console is
+Xilinx firmware loaded; JTAG detects XC6SLX9 ID 0x24001093. HP 21xx console is
 `/dev/ttyUSB4`; STM32 CDC is `/dev/ttyACM0`. ST-Link contact passed.
 The older narrative below describes the prior Mac handover state.
 
@@ -1633,7 +1633,7 @@ part of routine port maintenance.
 ## Purpose and architecture
 
 - Emulate the HP 13210A / HP 7900 disk interface for an initial HP 2100S host.
-- Spartan-6 handles HP bus selection, flags, interrupts, status, data buffers,
+- Spartan-6 handles HP 21xx bus selection, flags, interrupts, status, data buffers,
   and low-level command/data handshakes.
 - STM32 handles drive state, seek workers and disk image reads/writes on FAT SD.
 - The behavioral reference is `hp2116_verilog/tb_hp2116.sv`, especially
@@ -1644,7 +1644,7 @@ part of routine port maintenance.
   to the repository top level. Its SystemVerilog is reference material;
   modified Verilog-2001 copies live under `fpga/hp13210/` for ISE 14.7.
 - Board clock is 50 MHz; the reference simulation used 100 MHz. The user reports
-  a shortest HP bus pulse of 200 ns. Timing equivalence is not yet established.
+  a shortest HP 21xx bus pulse of 200 ns. Timing equivalence is not yet established.
 
 ## Hardware and wiring
 
@@ -1664,20 +1664,20 @@ part of routine port maintenance.
 | STM32 programmer | ST-Link clone over SWD: PA13 SWDIO, PA14 SWCLK, common GND; BOOT0 low |
 | STM32 debug USB | Direct USB FS on PA11/PA12, USB CDC output |
 | SD socket | SDIO PC8–PC11 data, PC12 clock, PD2 command |
-| HP select codes | **Data 14, command 15, both octal** |
+| HP 21xx select codes | **Data 14, command 15, both octal** |
 
 Pin workbooks are `requirements/HP 21xx IO bus.xlsx` and
 `requirements/STM32F407VET.xlsx`. These and the located FPGA constraints are
-the detailed wiring authority. Earlier HP bus P70 assignment conflicted with
+the detailed wiring authority. Earlier HP 21xx bus P70 assignment conflicted with
 flash clock and was corrected; EDT was moved from an output to an unused
 receiver. Consult the updated workbook rather than early conversation values.
 
-Both HP receivers and drivers invert; the physical FPGA wrapper compensates
+Both HP 21xx receivers and drivers invert; the physical FPGA wrapper compensates
 for both. A high driver input is the inactive bus condition. Driver-module
 pull-ups to +5 V were removed by the user; planned replacements are 4.7 kΩ
 to 3.3 V. **Their installation has not been confirmed in this conversation.**
 ACT inputs must not be assumed to have a defined state when floating.
-RUN has separate receiver and driver FPGA pins P139/P138 on the same HP bus
+RUN has separate receiver and driver FPGA pins P139/P138 on the same HP 21xx bus
 signal. General interrupt and DMA request features were deferred; EDT is input.
 
 ## What has worked on hardware
@@ -1713,9 +1713,9 @@ produce a different hash. Keep build receipts and source fingerprints together.
 No FPGA HDL change was made in response to the recent failures.
 
 The installed STM32 version mishandles unsupported commands: it sets data-error,
-generates attention, and completes the HP command (`??`, `E04`, `CM`). The
+generates attention, and completes the HP 21xx command (`??`, `E04`, `CM`). The
 reference daemon's default case ignores them. The prepared correction logs
-`??`/`E04` but performs no HP status/attention/completion writes. A regression
+`??`/`E04` but performs no HP 21xx status/attention/completion writes. A regression
 test verifies this and valid seek completion afterward. **This fixes a real
 software difference but does not explain the unsupported command values.**
 
@@ -1759,15 +1759,15 @@ Chronological results:
    multi-bit pattern. Raw attention value was not captured.
 4. Latest run after leaving custom-test entry: H35 `INITIAL STATUS IN STEP 01`,
    E64 `STATUS IS 000003 SHOULD BE 000000`, same zero H51 fields, unit0.
-   **HP status bit1=data error, bit0=aggregate error**. This is not drive busy.
+   **HP 21xx status bit1=data error, bit0=aggregate error**. This is not drive busy.
    Installed unsupported-command handling can create this status. No evidence
    yet of an SD read failure. This run stopped before the seek test.
 
 STM32 photo before diagnostics showed `commands=136 errors=136 trace_dropped=0`
-with HP connected but idle. Subsequent traces show `D3 ?? D3 E04 D3 CM` and
+with HP 21xx connected but idle. Subsequent traces show `D3 ?? D3 E04 D3 CM` and
 `D0 ?? D0 E04 D0 CM`. `E04` is the STM32 unsupported-command code, unrelated
-to HP diagnostic E4. No raw unsupported command word is known yet. Historical
-counters do not establish that the HP is still issuing requests while idle.
+to HP 21xx diagnostic E4. No raw unsupported command word is known yet. Historical
+counters do not establish that the HP 21xx is still issuing requests while idle.
 
 Diagnostic operator controls checked against source:
 
@@ -1802,15 +1802,15 @@ ADDHLD15, DATAST63, BUSTURN15 at168 MHz for the FPGA's50 MHz sampling.
 | 0x00 | 0x60000000 | CSR: bit7 command IRQ, bit6 data IRQ; **read acknowledges command IRQ** |
 | 0x02 | 0x60000004 | Command/status: command nibble15:12, drive1:0, seek-aborted5:2 |
 | 0x04 | 0x60000008 | Data; access acknowledges data IRQ |
-| 0x06 | 0x6000000C | Attention; writes OR low4 bits; even zero write completes an HP command |
+| 0x06 | 0x6000000C | Attention; writes OR low4 bits; even zero write completes an HP 21xx command |
 | 0x08 | 0x60000010 | Set status: drive15:14 + status mask |
 | 0x0A | 0x60000014 | Clear status: drive15:14 + status mask |
 | 0x0C | 0x60000018 | RAR: cylinder14:7, head6:5, sector4:0 |
 | 0x0E | 0x6000001C | Isolated scratch register |
 
 CPU byte offsets are twice AD addresses. **STM32 SET/CLEAR status packing
-differs from the HP returned status word**: STM32 data-error mask is bit0,
-busy bit1, etc.; the HP returned word inserts aggregate error at bit0.
+differs from the HP 21xx returned status word**: STM32 data-error mask is bit0,
+busy bit1, etc.; the HP 21xx returned word inserts aggregate error at bit0.
 CSR output-enable bits8/9 gate physical IRQ pins, not readable raw IRQ flags.
 Only low four address bits are decoded; higher addresses alias.
 
@@ -1843,7 +1843,7 @@ host or reformat this card as routine setup.
 
 Firmware has basic read/write, partial-sector zero-fill, check-data, refine,
 4 ms independent seeks, 12 KiB transfer buffer, CSR polling and one pending
-command slot. Availability refresh handles HP POPIO resetting not-ready.
+command slot. Availability refresh handles HP 21xx POPIO resetting not-ready.
 Writes sync FAT before completion. Media errors quarantine drives until reset.
 Write protection/cylinder metadata are deferred. Exact timing-dependent DMA
 overrun diagnostic behavior is deferred by user request. No RTOS, SD DMA,
@@ -1920,12 +1920,12 @@ See `toolchain/README.md` for recovery details. Docker Mac PATH if needed:
    make stm32-disk-build
    ```
 
-4. After user confirms connected/powered setup and HP diagnostic stopped,
+4. After user confirms connected/powered setup and HP 21xx diagnostic stopped,
    identify ST-Link, Xilinx cable and **both** serial ports. On the previous
-   Linux terminal HP was `/dev/ttyUSB0`, STM32 `/dev/ttyACM0`; discover rather
+   Linux terminal HP 21xx was `/dev/ttyUSB0`, STM32 `/dev/ttyACM0`; discover rather
    than assuming these names. Log each separately. Do not send arbitrary
-   characters to the HP console as an STM32 probe. Native CDC ignores baud
-   for USB transport; recover HP serial settings from the user's working setup.
+   characters to the HP 21xx console as an STM32 probe. Native CDC ignores baud
+   for USB transport; recover HP 21xx serial settings from the user's working setup.
 5. Program corrected backend using **`make stm32-disk-program`**. This validates
    build fingerprints, backs up/verifies512 KiB flash, then programs/verifies
    and resets. Do not use `make stm32-program` (old scratch test).
@@ -1952,7 +1952,7 @@ See `toolchain/README.md` for recovery details. Docker Mac PATH if needed:
    and write protection out of this first repair unless new evidence requires it.
 
 Other useful offline targets: `make test` (HDL and Python checks),
-`make flag-diagnostics` (small standalone14/15 HP flag programs),
+`make flag-diagnostics` (small standalone14/15 HP 21xx flag programs),
 `make controller-build` (full ISE bitstream, no programming). Latest previous
 full HDL regression passed14 controller variants plus board/activity cases;
 recent changes are STM32-only and its sanitizer tests/build pass.
@@ -1961,6 +1961,6 @@ Suggested first message to the laptop agent:
 
 > Read HANDOVER.md and continue HP13210 bring-up from that state. Check the
 > checkout and toolchain first. The prepared STM32 unsupported-command fix has
-> not been downloaded; the installed version produced E04 and HP E21/E64.
+> not been downloaded; the installed version produced E04 and HP 21xx E21/E64.
 > Confirm my current connections before accessing hardware, then capture both
 > serial logs and install/test the prepared firmware.

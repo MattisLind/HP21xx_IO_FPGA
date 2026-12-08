@@ -41,14 +41,14 @@ not supply missing references or certify the proposed circuitry.
 
 ## Scope and count derivation
 
-The scope is one integrated HP 21xx I/O board: FPGA, STM32, all 43 HP receiver
+The scope is one integrated HP 21xx I/O board: FPGA, STM32, all 43 HP 21xx receiver
 channels and 24 output-driver channels, two PG-capable buck supplies, clock/reset
 support, USB-C, full-size SD, pendant RS-232 and spare channels, Ethernet,
 debug headers, configuration jumpers and expansion provisions. It does not
 include a separate pendant PCB, external programmers, cables or an SD card.
 Those accessories need their own selected designs or procurement requirements.
 
-The HP interface is derived from the locally saved
+The HP 21xx interface is derived from the locally saved
 `build/reference/receiver-driver/netlist.xml` topology and design section 3.2.5:
 
 | Circuit | Per channel | Board total |
@@ -66,7 +66,7 @@ part is rated 125 mW at 70 °C. Driver dissipation is about 90 mW per channel
 at nominal supply. The wire-wrap prototype validates the topology and values.
 The assembled PCB still needs a thermal check.
 
-The HP circuits use 67 MMBT2369A-family transistors; a separate proposed
+The HP 21xx circuits use 67 MMBT2369A-family transistors; a separate proposed
 USB VBUS detector and the 1.2 V power LED sensing transistor reuse that part,
 making 69 in the purchasing view. Receiver
 diodes are proposed as 1N4148WS/SOD-323 and Schottkys as DIOTEC
@@ -87,7 +87,7 @@ Electrically through-hole parts are assigned to **TME**, including unresolved
 expansion hardware. The user-selected **HRO TYPE-C-31-M-12/C165948 USB-C**
 connector is supplied and soldered by **JLCPCB** in SMT assembly, including
 its specified retention footprint. SMT components use **JLCPCB** where matched. The custom PCB and
-its HP edge fingers are fabrication items, not a purchased card-edge socket.
+its HP 21xx edge fingers are fabrication items, not a purchased card-edge socket.
 
 - Ethernet uses Adam Tech MTJ-885X1 from TME. Verify plug access and 100BASE-TX performance.
 - Fit one Molex 95501-2441 4P4C pendant jack from TME. Adam Tech MTJ-445X1
@@ -113,7 +113,7 @@ its HP edge fingers are fabrication items, not a purchased card-edge socket.
   pin-1/keying, maximum height and the full mated cable/strain-relief geometry
   pass the cage fit check. No obsolete vertical part remains in purchasing.
   The smaller-connector I/O edge also carries extractors: measure their mount,
-  sweep and finger access, plus the large HP edge connector's female socket,
+  sweep and finger access, plus the large HP 21xx edge connector's female socket,
   before fixing jack/USB/SD/header placement.
 
 - USB-C is restored to **HRO TYPE-C-31-M-12/C165948**, accepted for supply

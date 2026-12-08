@@ -11,7 +11,7 @@ The complete bundle is
 
 The final implementation latches the STC classification through the pulse and
 checks the command flag buffer as well as its flag flip-flop, covering backend
-completion before HP ENF. All22 FPGA variants and board/LED tests pass. New
+completion before HP 21xx ENF. All22 FPGA variants and board/LED tests pass. New
 tests reject old RTL and combinational-only rejection. They also cover new
 commands/reset, normal and final READ, completion during a held pulse, CHECK,
 and simultaneous final WRITE/INIT STC+CLC without losing the word.
@@ -82,7 +82,7 @@ E64 STATUS IS 000000 SHOULD BE 020001
 ```
 
 The9.92us observation is measured from staging word30 through backend service
-of the extra request; the HP STC follows the final DMA CLC by7.52us. Both fit
+of the extra request; the HP 21xx STC follows the final DMA CLC by7.52us. Both fit
 within the20us software window. The backend acknowledges that request and
 stages word31 before entering its drain state, so no late request remains to
 set Overrun. No further word is DMA-input by the CPU, but the backend has

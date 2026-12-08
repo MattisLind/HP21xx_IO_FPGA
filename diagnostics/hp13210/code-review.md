@@ -1,7 +1,7 @@
 # FPGA and STM32 review — 2026-10-29
 
 Reviewed baseline: `fpga-rework-experimental`, commit `32ed30c` ("Experimental
-also works"). The saved HP console contains two complete long passes with zero
+also works"). The saved HP 21xx console contains two complete long passes with zero
 errors, unit 00, heads 0/1; the user confirmed this version worked. This is
 evidence for that diagnostic configuration, not exhaustive coverage of every
 drive, cancellation sequence, or storage failure.
@@ -133,7 +133,7 @@ itself be intentional sector cleanup; the dropped seek is the concern.
 The current native suite deliberately expects E09 for a second pending request
 ([test lines 630–634](../../tests/stm32/backend_test.cpp#L630)), so a passing suite
 does not establish that every legal cancellation/reissue sequence is lossless.
-The HP CPU/RTE simulations execute `stm32_firmware_daemon` and
+The HP 21xx CPU/RTE simulations execute `stm32_firmware_daemon` and
 `stm32_seek_worker` in `hp2116_verilog/tb_hp2116.sv`, not this C++ implementation.
 
 Do not add another general FIFO to hide this. First connect production

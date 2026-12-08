@@ -59,7 +59,7 @@ sources are referenced read-only. It does not download dependencies itself.
 ## Scratchpad protocol
 
 The new scratch register is a full 16-bit read/write register at **AD address
-`0x000E`**. It resets to zero on FPGA board reset and survives HP POPIO. It
+`0x000E`**. It resets to zero on FPGA board reset and survives HP 21xx POPIO. It
 does not change disk status, flags, IRQ enables, or data buffers. It decodes
 only the low four multiplexed address bits, as does the reference register map;
 higher addresses alias and are not independent registers.

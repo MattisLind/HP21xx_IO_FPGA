@@ -159,7 +159,7 @@ def flow():
         if entry['direction'] == 'output':
             attrs += ' | DRIVE = 8 | SLEW = SLOW'
         elif entry['direction'] == 'input' and name != 'clk':
-            # Inverted HP receiver outputs: logical inactive zero needs a high
+            # Inverted HP 21xx receiver outputs: logical inactive zero needs a high
             # pin. Logical default-one exceptions need low. FSMC is uninverted.
             attrs += ' | ' + ('PULLDOWN' if name in ('prh', 'pon', 'run', 'bioo_n', 'sfsb_or_bioi_n', 'iob16_or_bios_n') else 'PULLUP')
         if name == 'flash_cs_n':

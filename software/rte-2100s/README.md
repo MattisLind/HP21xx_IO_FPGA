@@ -184,7 +184,7 @@ simulator boots the saved disk, loads IOTST through FMGR, and executes it again.
 Only then is the verified image copied to the SD-card layout.
 
 This establishes SIMH operation and the image's byte layout. Physical
-HP/FPGA/STM32 boot and the serial interface's electrical/timing behavior
+HP 21xx/FPGA/STM32 boot and the serial interface's electrical/timing behavior
 still require the real-machine trial.
 
 The [SIMH HP 2100 guide](https://opensimh.org/simdocs/hp2100_doc.html) documents

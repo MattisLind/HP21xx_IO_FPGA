@@ -21,7 +21,7 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 20,VSSA,POWER,Analog ground,Power,Required support,No,Not expansion I/O
 21,VREF+,POWER,Analog reference; filtered MCU analog rail,Power,Required support,No,Not expansion I/O
 22,VDDA,POWER,Analog supply; filtered +3V3,Power,Required support,No,Not expansion I/O
-23,PA0,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,Former HP detector removed; HP-only shared supply; expose expansion access
+23,PA0,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,Former HP 21xx detector removed; HP 21xx-only shared supply; expose expansion access
 24,PA1,ETHERNET,ETH_RMII_REF_CLK,I,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 25,PA2,ETHERNET,ETH_MDIO,I/O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 26,PA3,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — ADC1_IN3, ADC2_IN3, ADC3_IN3, TIM2_CH4"
