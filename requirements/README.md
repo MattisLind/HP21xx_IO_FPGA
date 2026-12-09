@@ -3,7 +3,7 @@
 Initial requirements baseline: 2026-10-16.
 
 For the **integrated PCB**, read the [design review](INTEGRATED_BOARD_DESIGN.md),
-revision **0.13, 2026-12-08**. It defines the current component selections and
+revision **0.14, 2026-12-09**. It defines the current component selections and
 pin allocation, four A3 schematic sheets, shared HP 21xx power/PG reset, Ethernet,
 USB-C/SD, RS-232 pendant, SWD-only MCU debug, FPGA JTAG and expansion area.
 All 100 STM32 and 144 FPGA package pins have a high-level **Usage** category.
@@ -15,8 +15,8 @@ and one Adam Tech MTJ-885X1 from TME Ethernet jack. HP 21xx powers the common +3
 +1V2_FPGA rails. USB VBUS is sense-only.
 
 The [edge placement trial](../hardware/integrated/README.md#connector-placement-trial)
-puts RJ45, the shared stm32pendant 4P4C interface, SD, a latched 34-pin
-ribbon header and USB-C in that order between the extractors. Six SMT LEDs
+puts RJ45, the shared stm32pendant 4P4C interface, a 30-contact
+EDAC 341 card edge, SD and USB-C in that order between the extractors. Six SMT LEDs
 sit behind the ribbon header. The adjacent 16 mm cable hood remains a
 physical fit check.
 

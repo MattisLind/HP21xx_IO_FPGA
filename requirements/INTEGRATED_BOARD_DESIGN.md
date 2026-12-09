@@ -1,6 +1,6 @@
 # Integrated HP 21xx I/O platform: design review
 
-Revision **0.13 — 2026-12-08 — shared 4P4C pendant interface and latched 34-pin I/O**.
+Revision **0.14 — 2026-12-09 — EDAC 341 external card edge**.
 
 This document defines the current design of the integrated HP 21xx I/O board.
 The first application is HP 13210/7900 disk emulation; the platform supports
@@ -11,7 +11,7 @@ An [initial four-sheet KiCad capture](../hardware/integrated/HP21xx_IO.kicad_pro
 and [PDF preview](../hardware/integrated/HP21xx_IO.pdf) are available.
 The schematic captures the shared rails, two independent reset outputs, x4 flash
 and the connector placement trial. The pendant now uses a four-contact jack;
-the external I/O connection is a latched 34-pin ribbon header.
+the external I/O connection is a 30-contact card edge.
 [Capture notes](../hardware/integrated/README.md).
 
 Component choices, pin assignments and configuration structure below are the
@@ -72,11 +72,11 @@ HP 13210/7900 disk emulation is the first application, not the hardware's scope.
 | DEV mode | A jumper indicates external FPGA development: the STM32 loader must perform **no FPGA JTAG activity at all**. Applications must honor the same ownership state. |
 | Boot platform | Pendant supports dynamic application/gateware selection from SD. Resident STM32 SD loader validates the selected pair, avoids rewriting matching images, and supports checking/updating the FPGA image against the selected profile. |
 | Recovery/debug | BOOT0 selection, STM32 reset button and **SWD-only MCU debug** on PA13/PA14. Disable MCU JTAG and SWO/parallel trace; PA15/PB3/PB4 are expansion GPIO. Factory ROM DFU installs/recovers the resident SD loader. |
-| Expansion | Expose unused FPGA and STM32 GPIO and reusable FSMC at wire-wrap posts. Route a selected subset to a **34-pin keyed ribbon header with retaining/ejector latches**, replacing the 48-contact I/O edge connection. Use buffered outputs on shared configuration nets and conditional inputs on M0/M1. FPGA TAP pins remain dedicated. |
+| Expansion | Expose unused FPGA and STM32 GPIO and reusable FSMC at wire-wrap posts. Route a selected subset to a **30-contact EDAC 341 card edge**, replacing the 48-contact I/O edge connection. Use buffered outputs on shared configuration nets and conditional inputs on M0/M1. FPGA TAP pins remain dedicated. |
 | Ethernet | STM32 RMII → LAN8720A → Pulse H1102NLT external magnetics → Adam Tech MTJ-885X1 8P8C from TME. |
 | Mechanical height | **5/8 inch (15.875 mm ≈ 15.9 mm) card pitch**, **1.6 mm PCB**; allow **at most 12.8 mm above the component-side PCB surface**, accounting for the adjacent card's solder-side leads. |
 | Power | HP 21xx supplies all board power: one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP 21xx terminations; +28 V unused. |
-| Access and indication | From one extractor to the other: **RJ45 → 4P4C → SD → latched 34-pin header → USB-C**. USB-C remains beside the right extractor, nearest the opposite extractor. Set six SMT status LEDs back behind the 34-pin header with visible sight lines. Retain vertical keyed IDC14/IDC20 programming headers from TME. A seated SD card must fit inside the PCB perimeter. |
+| Access and indication | From one extractor to the other: **RJ45 → 4P4C → 30-contact card edge → SD → USB-C**. USB-C remains beside the right extractor, nearest the opposite extractor. Set six SMT status LEDs back behind the 30-contact card edge with visible sight lines. Retain vertical keyed IDC14/IDC20 programming headers from TME. A seated SD card must fit inside the PCB perimeter. |
 | Schematic organization | Four **A3** sheets: FPGA; STM32 and its peripherals; HP 21xx connector/receivers/drivers; top connector/expansion/wire-wrap. |
 
 ## 2. High-level architecture
@@ -103,7 +103,7 @@ flowchart LR
     EXT[External JTAG dongle] -. shared JTAG control .-> FPGA
     FPGA -. TDO .-> EXT
     DEV[DEV jumper\nMCU JTAG inhibit] --> MCU
-    FPGA <--> EXP[Latched 34-pin ribbon header and wire-wrap area\nSelected external I/O and available internal nets]
+    FPGA <--> EXP[30-contact card edge and wire-wrap area\nSelected external I/O and available internal nets]
     MCU <--> EXP
 ```
 
@@ -156,7 +156,7 @@ The MCU-to-FPGA JTAG, FSMC and DONE links belong in the device sections.
 | USB host computer | USB-C, USB 2.0 full-speed device and VBUS sense | Communications and MCU DFU while powered by the HP 21xx; 3.3.1/3.3.3 |
 | Removable full-size SD card | SD socket with mechanical present/write-protect switches | Platform profiles, images and application data; 3.3.4 |
 | External control/debug pendant | 4P4C: protected +5 V, GND, RS-232 TX/RX, compatible with `stm32pendant` | UI/buttons and serial debugging; 3.3.5 |
-| Experimental circuitry / external peripheral | Latched 34-pin ribbon header for selected external signals; wire-wrap posts for available FPGA/MCU signals and labelled supply/ground | Application-specific extension; 3.2.4/3.2.6/3.3.9 |
+| Experimental circuitry / external peripheral | 30-contact card edge for selected external signals; wire-wrap posts for available FPGA/MCU signals and labelled supply/ground | Application-specific extension; 3.2.4/3.2.6/3.3.9 |
 | External service/programming tools | Vertical keyed 14-pin 2.54 mm FPGA and 20-pin 2.54 mm ST-LINK/SWD headers, subject to mated clearance | External maintenance access; 3.2.3.2 and 3.4 |
 
 HP 21xx machine capacity is reported as **4.85 V / 50 A** and **−2 V / 15 A**.
@@ -923,7 +923,7 @@ spare 5 V receiver outputs to **3.3 V** before the logic posts. Bias spare
 transmitter logic inputs to UART idle with 10 kΩ to `+3V3`; allow users to
 patch them from available MCU/FPGA GPIO. Define the buffer enables for rail
 startup and release. All RS-232 line-side signals also reach labelled posts
-and the **34-pin external ribbon header**, with final connector contacts to
+and the **30-contact external card edge**, with final connector contacts to
 allocate. Do not connect bipolar RS-232 levels to the HP 21xx backplane logic or
 raw 3.3 V GPIO. [Transceiver][serial-ds], [receiver buffer][serial-exp-buffer].
 
@@ -1205,7 +1205,7 @@ and its [project](../IOB%20Proto%20Board/IOB%20Proto%20Board.kicad_pro) as the
 mechanical input for layout: **1.6 mm PCB thickness**, with an Edge.Cuts
 bounding envelope of **195.980 × 220.8135 mm** in the supplied orientation.
 Preserve the shaped backplane end and HP 21xx backplane fingers. Remove the
-former external I/O tongue and join the two shoulders with a straight edge.
+former external I/O tongue and use the narrower EDAC tongue.
 The prototype remains the reference for mounting holes and cage fit.
 
 Card pitch is **5/8 inch = 15.875 mm (approximately 15.9 mm)**. With a
@@ -1231,10 +1231,11 @@ sizing the wire-wrap region. Check the installed ejector sweep and
 mating-socket geometry under H01. The user confirmed
 on 2026-11-24 that **the edge that carried the smaller I/O edge connector is the
 accessible I/O edge** and that the **card extractors are on that same edge**.
-From the left extractor in the KiCad front view, place **RJ45 → 4P4C → SD →
-34-pin IDC → USB-C**. USB-C opens next to the right extractor. The
+From the left extractor in the KiCad front view, place **RJ45 → 4P4C → EDAC 341 card edge →
+SD → USB-C**. Route the hood cable away from the SD slot to keep the
+card accessible. USB-C opens next to the right extractor. The
 measured clear span between extractors is **145.2 mm**. The former I/O
-tongue is removed and the service edge is straight between the shoulders.
+48-contact tongue is replaced by a narrower 30-contact tongue between the shoulders.
 Keep both extractors and the HP 21xx backplane mating socket clear.
 
 The nearby card's **16 mm cable hood** can project into this card's component
@@ -1243,13 +1244,26 @@ the 12.8 mm installed height limit. Check its actual offset, installed
 envelope and insertion path with the neighboring cable fitted. Putting the
 tall RJ45 nearest the extractor moves it toward the end of the hood span.
 
-Replace the 48-contact external card edge with a **keyed 2×17, 2.54 mm
-right-angle IDC header**. Both latches must retain the plug and eject it
-when opened. The placement uses a generic footprint for fit review. Select
-the exact header and mating plug together, including strain relief, and
-verify the complete latch sweep, finger access and ribbon bend. Assign
-external signals and returns within the 34 contacts, with the remaining
-expansion signals available at wire-wrap posts.
+**J3001 uses 30 gold fingers in two rows of 15 on 2.54 mm pitch.**
+The mating socket is **EDAC 341-030-500-202**, with solder-eye contacts
+and two **Ø3.25 mm through-hole lugs** for screws into the printed hood.
+For the 30-contact variant, the 341 series gives a **60.33 mm body span**,
+**52.71 mm lug centres**, **45.09 mm nominal slot width** and **7.49 mm
+insertion depth**. The slot accepts **1.37–1.78 mm** PCB thickness, which
+includes the 1.6 mm board. Use the lug centres as the hood screw datums and
+allow for wire exits, strain relief and cage clearance on both sides.
+[EDAC slot section and mounting option drawing][edac341-drawing] ·
+[30-contact ordering part][edac341-part].
+
+The 44.60 mm wide tongue projects 8.50 mm from the straight service edge.
+The contact pattern has 1.65 × 8.00 mm fingers, with odd pads on the front
+and even pads on the back, numbered from low to high X in the PCB top view.
+The socket's nominal 3.18 mm contact point from its mouth falls inside
+the finger length at full seating. Verify the actual socket stop, machining
+tolerances, lead-in bevel and hard-gold stack with the fabricator before
+ordering. Confirm socket terminal continuity against the board numbering
+and provide an orientation feature in the hood before assigning power and
+signals. Wire-wrap posts retain the remaining expansion signals.
 
 In the current KiCad trial the push-pull SD socket opens about **0.9 mm**
 behind the straight service edge. With the paper-tape enclosure model's
@@ -1260,11 +1274,11 @@ access for withdrawal.
 
 The current trial rotates the 4P4C jack so its mouth faces inward.
 Verify how the pendant cable reaches it in the cage. The six status LEDs
-sit in an inboard row. Check their visibility with the ribbon cable and
+sit in a row at Y 36.68 mm behind the card-edge tongue. Check their visibility with the mated socket and cable and
 neighboring hood fitted. The vertical IDC14/IDC20 debug headers remain
 inboard.
 
-![Current KiCad front-edge placement showing RJ45, pendant, SD, IDC34, USB-C and the LED row](../hardware/integrated/connector-placement.svg)
+![Board placement with the EDAC card edge and the relocated LED row](../hardware/integrated/connector-placement.svg)
 
 **Two regulator power indicators**
 
@@ -1554,7 +1568,7 @@ grounded and single configuration file above are the current design.
 
 | ID | Section | Open issue |
 | --- | --- | --- |
-| H01 | 3.4 | Measure the accessible edge span, ejector mount/sweep/finger volumes and all mating female socket envelopes/insertion depths. Review USB-C/SD edge access, RJ45/4P4C plugs and boots, adjacent 16 mm hood, IDC34 plug and ejector sweep, vertical IDC14/IDC20 mated cables, LEDs and adjacent cards in 3D; close outline gaps and verify fingers/plating, slot fit and 12.8 mm maximum height. |
+| H01 | 3.4 | Measure the accessible edge span, ejector mount/sweep/finger volumes and all mating female socket envelopes/insertion depths. Review USB-C/SD edge access, RJ45/4P4C plugs and boots, adjacent 16 mm hood, EDAC 341 socket, screws and printed hood, vertical IDC14/IDC20 mated cables, LEDs and adjacent cards in 3D; close outline gaps and verify fingers/plating, slot fit and 12.8 mm maximum height. |
 | H02 | 3.2.6 / 3.3.9 | Size the wire-wrap area and choose posts/external connector contacts, using the fixed 1.6 mm pad / 0.8 mm drill geometry. Allocate fitted AUX1/AUX2 and spare RS-232 nodes in the connector pinout; their application functions remain undefined. |
 | H03 | 3.2.1 / 3.3.1 | Validate TLV62585 LC and thermal performance, HP 21xx slot input transients and loaded shared +3V3. Establish HP 21xx output/pendant currents. |
 | H04 | 3.2.7 / 3.3.7 | Measure the 10 nF PG delay and both isolated reset outputs. Verify thresholds, low-voltage/rapid-cycle behavior, low levels and flash readiness; no dependency on PON. Measure both device startup paths against the first HP 21xx auto-boot access, including SPI rate, MCU/SD latency and brownout recovery. |
@@ -1720,3 +1734,6 @@ FPGA/receiver/driver channels; RUN drive remains inactive in the current image.
 [pendant-molex-ds]: https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/955/95501/955012441_sd.pdf
 [pendant-molex-tme]: https://www.tme.eu/en/details/mx-95501-2441/rj-connectors/molex/95501-2441/
 [pendant-adam-tme]: https://www.tme.com/us/en-us/details/mtj-445x1/rj-connectors/adam-tech/
+
+[edac341-drawing]: https://files.edac.net/edac/content/341/341-024-500-202%20-%20EDAC%20Card%20Edge%20Connector.PDF
+[edac341-part]: https://www.mouser.com/ProductDetail/EDAC/341-030-500-202

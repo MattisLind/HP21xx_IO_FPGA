@@ -6,7 +6,7 @@ Open [HP21xx_IO.kicad_pro](HP21xx_IO.kicad_pro) in KiCad. The root drawing is
 
 ## Connector placement trial
 
-The trial places **RJ45 → 4P4C → SD → latched IDC34 → USB-C** from the
+The trial places **RJ45 → 4P4C → EDAC 341 card edge → SD → USB-C** from the
 left extractor to the right extractor in the KiCad front view. J2001 retains
 the HP 21xx backplane fingers and the prototype mounting holes remain in place.
 
@@ -18,15 +18,15 @@ the HP 21xx backplane fingers and the prototype mounting holes remain in place.
 | --- | --- |
 | J1006 | Adam Tech MTJ-885X1 from TME. Mouth at X 74.14, Y 25.63 mm. Top-mounted with a nominal height of 11.70 mm. |
 | J1007 | Molex 95501-2441, TME MX-95501-2441. Mouth centered at X 88.52, Y 43.70 mm, facing inward in this trial. Footprint follows the MPSI host pattern. |
-| J1002 | SHOU HAN SD-CARD 11P / C7529393 from the paper-tape emulator V2.x. Mouth at X 111.31, Y 31.12 mm. Confirm seated-card depth and finger access for withdrawal. |
-| J3001 | Generic 2×17 right-angle IDC with two ejector latches. Pin 1 at X 141.99, Y 36.83 mm. Reserve the approach for the plug and ribbon and verify actual reach and latch access. |
+| J1002 | SHOU HAN SD-CARD 11P / C7529393 from the paper-tape emulator V2.x. Mouth at X 180, Y 31.12 mm. Confirm seated-card depth and finger access for withdrawal. |
+| J3001 | EDAC 341-compatible 30 gold fingers, 2.54 mm pitch, 8 mm long. Tongue tip centered at X 130, Y 21.73 mm. Dashed rectangle is the nominal socket envelope. Allow additional room for the printed hood and cable. |
 | J1001 | HRO USB-C mouth at X 205, Y 30.23 mm, next to the right extractor. Verify cable overmould clearance. |
-| LEDs | Six LEDs along Y 55.66 mm inboard of the service edge. Verify sight lines in the cage with the mated cable. |
+| LEDs | Six LEDs along Y 36.68 mm behind the card edge. Verify sight lines in the cage with the mated cable. |
 
 The neighboring card's 16 mm hood is a separate 3D obstruction. Measure its
 installed offset and check both extractors, cable insertion and latch sweep,
-SD withdrawal and the LED sight lines. The exact IDC34 part and contact
-assignment are still open. The former 48-way I/O tongue is removed. The straight service edge spans the measured 145.2 mm between extractors. The nominal body gaps are about 1.1 mm from the left extractor to RJ45 and 1.2 mm from RJ45 to the pendant jack in plan view.
+SD withdrawal and the LED sight lines. The EDAC socket and printed hood need a fit check, and contact
+assignment is still open. The former 48-way I/O tongue is replaced with a 44.60 mm wide tongue. The straight service edge spans the measured 145.2 mm between extractors. The nominal body gaps are about 1.1 mm from the left extractor to RJ45 and 1.2 mm from RJ45 to the pendant jack in plan view.
 
 ## Electrical capture status
 
@@ -45,7 +45,7 @@ complete the board placement and routing.
 | FPGA root | All 144 package pins across four units; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP 21xx/core power indicators; initial local bypassing. |
 | STM32 | All 100 package pins; independent 8 MHz crystal; shared +3V3; HRO USB-C and ESD/sense/Rd circuitry; SD-CARD 11P logical contact map, card switches and pulls; accepted SWD header; BOOT0/DEV jumpers; PG-qualified reset and button; SN75185 and pendant/spare receiver translation; MCU status indicator and separate RJ45 and 4P4C symbols. |
 | HP 21xx interface | All **43 receivers**, **24 drivers**, **four hex ACT04 ICs**, per-channel resistor/diode networks; logical 86-contact HP 21xx edge numbering; power entry and PON bus receiver. Driver-input pull-ups go to **+3V3_HP**. |
-| Expansion | Access to 31 FPGA/shared nets, 26 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; IDC34 contact and post allocation remain open. |
+| Expansion | Access to 31 FPGA/shared nets, 26 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; 30-contact edge and post allocation remain open. |
 
 Accepted purchasing
 identities are carried in `Manufacturer`, `MPN`, `LCSC`, `TME`, `Source` and
@@ -107,7 +107,7 @@ procurement/design baseline; do not order from the partial schematic BOM.
   footprint fields explicitly preserve work that has not been checked.
   Generic assigned footprints still need mechanical review against the exact
   manufacturer's drawings before PCB transfer.
-- Assign the 34 ribbon contacts and finish the expansion post geometry.
+- Assign the 30 edge contacts and finish the expansion post geometry.
   Check HP 21xx backplane finger orientation, plating and bevel before fabrication.
 - Review reset/partial-power behavior, FPGA configuration bias, PON levels,
   resistor dissipation, crystal startup, power LED sensing and HP 21xx timing.

@@ -1,6 +1,6 @@
 # Integrated-board BOM notes
 
-Revision 0.13, 2026-12-08. Companion to the
+Revision 0.14, 2026-12-09. Companion to the
 [design review](INTEGRATED_BOARD_DESIGN.md).
 
 The [functional BOM](INTEGRATED_BOARD_BOM.csv) is the editable master.
@@ -92,8 +92,8 @@ its HP 21xx edge fingers are fabrication items, not a purchased card-edge socket
 - Ethernet uses Adam Tech MTJ-885X1 from TME. Verify plug access and 100BASE-TX performance.
 - Fit one Molex 95501-2441 4P4C pendant jack from TME. Adam Tech MTJ-445X1
   is an alternate with its own land pattern. [Molex at TME](https://www.tme.eu/en/details/mx-95501-2441/rj-connectors/molex/95501-2441/) · [Adam Tech at TME](https://www.tme.com/us/en-us/details/mtj-445x1/rj-connectors/adam-tech/).
-- The external ribbon header is keyed 2×17 right-angle with retaining and
-  ejector latches. Select the exact order code with its mating ribbon socket.
+- The external I/O uses 30 hard-gold PCB fingers. The cable assembly uses
+  one EDAC 341-030-500-202 socket with screw lugs for the printed hood.
 - External Ethernet magnetics: **Pulse H1102NLT, C18584**, JLCPCB Extended.
   Pulse lists LAN8720A among compatible PHYs. The 12.7 × 7.1 mm catalog body
   does not describe the full lead span; use the manufacturer footprint.

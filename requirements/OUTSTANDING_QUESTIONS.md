@@ -3,7 +3,7 @@
 ## Q-08: Integrated PCB design review
 
 The current design is [INTEGRATED_BOARD_DESIGN.md](INTEGRATED_BOARD_DESIGN.md),
-revision **0.13, 2026-12-08**. See the [KiCad capture](../hardware/integrated/README.md).
+revision **0.14, 2026-12-09**. See the [KiCad capture](../hardware/integrated/README.md).
 
 - Power from the HP 21xx uses two TLV62585 regulators and a wired PGOOD node with
   a 10 nF delay. Validate startup, brownout behavior and hot-load margins.
@@ -12,7 +12,7 @@ revision **0.13, 2026-12-08**. See the [KiCad capture](../hardware/integrated/RE
 - Check mated cage clearance for vertical TME ZL231-14PG and ZL231-20PG.
 
 - Verify the adjacent 16 mm hood with both cards installed, including RJ45
-  and 4P4C plug access, SD withdrawal, both IDC34 latch sweeps, ribbon bend,
+  and 4P4C plug access, SD withdrawal, EDAC 341 socket and printed hood clearance,
   extractor access and sight lines to the six LEDs behind the header.
 - Check pendant cord continuity against the MPSI host contact map, then
   verify the protected supply budget with the actual pendant.
