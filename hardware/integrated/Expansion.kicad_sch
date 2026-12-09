@@ -108,18 +108,18 @@
 (hierarchical_label "MCU_PA6" (shape bidirectional) (at 139.7 92.71 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "a00fcbde-9b11-5c83-a6b5-a27c5f06622d"))
 (wire (pts (xy 139.7000 92.7100) (xy 142.2400 92.7100)) (stroke (width 0) (type default)) (uuid "b9933f34-56bf-5984-8079-99f5e76fc151"))
 (label "MCU_PA6"  (at 142.2400 92.7100 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "5305d9b1-f873-5942-89ce-eb010ba50706"))
-(hierarchical_label "MCU_PB10" (shape bidirectional) (at 139.7 100.33 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "2b8c814b-3820-5600-a640-f94ad7b64db1"))
-(wire (pts (xy 139.7000 100.3300) (xy 142.2400 100.3300)) (stroke (width 0) (type default)) (uuid "6f5e6687-3483-5a09-b235-ca9ccb83a3a7"))
-(label "MCU_PB10"  (at 142.2400 100.3300 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "4a2e0a41-f4e8-534a-88d4-a4e0b6c843d2"))
+
+
+
 (hierarchical_label "MCU_PB14" (shape bidirectional) (at 139.7 107.95 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "bbdf5071-576c-51c7-98c6-9d8885da725f"))
 (wire (pts (xy 139.7000 107.9500) (xy 142.2400 107.9500)) (stroke (width 0) (type default)) (uuid "7e68c9ff-82b1-54b8-8d27-84c2c3cf62b6"))
 (label "MCU_PB14"  (at 142.2400 107.9500 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "8d972aa4-060d-54c1-a0a0-f53b4d5303f9"))
 (hierarchical_label "MCU_PB15" (shape bidirectional) (at 139.7 115.57 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "56fd99d2-5dfa-52d1-9c57-0b1a70b847d9"))
 (wire (pts (xy 139.7000 115.5700) (xy 142.2400 115.5700)) (stroke (width 0) (type default)) (uuid "a2b9e014-5a3c-5797-a55d-23b9d387bb55"))
 (label "MCU_PB15"  (at 142.2400 115.5700 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "3841a977-a69d-59e8-b3ad-c7ffe4ebd020"))
-(hierarchical_label "MCU_PD11" (shape bidirectional) (at 139.7 123.19 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "bdd07ffa-d367-592e-8e6a-516ae8e24aa1"))
-(wire (pts (xy 139.7000 123.1900) (xy 142.2400 123.1900)) (stroke (width 0) (type default)) (uuid "ee33beb3-539e-5f3b-917d-cce003b5c960"))
-(label "MCU_PD11"  (at 142.2400 123.1900 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "757ccef4-4e70-5f9c-a863-f68123373f24"))
+
+
+
 (hierarchical_label "MCU_PD12" (shape bidirectional) (at 139.7 130.81 0) (effects (font (size 0.75 0.75)) (justify left)) (uuid "652aa508-361c-5795-8d07-c25ea62d6723"))
 (wire (pts (xy 139.7000 130.8100) (xy 142.2400 130.8100)) (stroke (width 0) (type default)) (uuid "6f5f445e-9b9c-58ce-b4fe-43040430e3c8"))
 (label "MCU_PD12"  (at 142.2400 130.8100 0) (effects (font (size 0.8 0.8)) (justify left bottom)) (uuid "08c00d94-c2c4-52ea-a4d1-b286e47611e0"))
@@ -360,11 +360,9 @@
         (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3033") (unit 1)))))
 (wire (pts (xy 203.2000 92.7100) (xy 203.2000 95.2500)) (stroke (width 0) (type default)) (uuid "dad662be-87f9-55cb-9f89-cb75e67bc5bb"))
 (label "MCU_PA6"  (at 203.2000 95.2500 0) (effects (font (size 0.65 0.65)) (justify left bottom)) (uuid "b37f7231-0938-5c0f-91b0-9c71dfa115e2"))
-(symbol (lib_id "Connector:TestPoint") (at 203.2 100.33 0) (unit 1)
-        (in_bom no) (on_board yes) (dnp no) (uuid "5e6c63e9-add1-5f13-9d52-c87a5e1d2d47") (property "Reference" "TP3034" (at 203.2 97.33 0) (effects (font (size 0.7 0.7)) )) (property "Value" "MCU_PB10" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) )) (property "Footprint" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Datasheet" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Manufacturer" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "MPN" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "LCSC" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "TME" "" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Source" "PCB fabrication" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Selection_status" "Specified" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "BOM_Item" "B136" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Review" "Logical access placeholder; final top contact/post or PCB pad at H02" (at 203.2 103.33 0) (effects (font (size 0.7 0.7)) (hide yes))) (pin "1" (uuid "38866125-bd90-5f65-8e49-a5ba813a3eb2"))
-        (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3034") (unit 1)))))
-(wire (pts (xy 203.2000 100.3300) (xy 203.2000 102.8700)) (stroke (width 0) (type default)) (uuid "a8c016dd-fee3-5f99-b882-6999102dd2fe"))
-(label "MCU_PB10"  (at 203.2000 102.8700 0) (effects (font (size 0.65 0.65)) (justify left bottom)) (uuid "24adc1a2-6906-518a-9836-324b3338a581"))
+
+
+
 (symbol (lib_id "Connector:TestPoint") (at 203.2 107.95 0) (unit 1)
         (in_bom no) (on_board yes) (dnp no) (uuid "8794cf11-c1be-5941-adcb-2877ffb21f17") (property "Reference" "TP3035" (at 203.2 104.95 0) (effects (font (size 0.7 0.7)) )) (property "Value" "MCU_PB14" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) )) (property "Footprint" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Datasheet" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Manufacturer" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "MPN" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "LCSC" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "TME" "" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Source" "PCB fabrication" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Selection_status" "Specified" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "BOM_Item" "B136" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Review" "Logical access placeholder; final top contact/post or PCB pad at H02" (at 203.2 110.95 0) (effects (font (size 0.7 0.7)) (hide yes))) (pin "1" (uuid "4723599b-03cb-51e6-88a6-43fdf3900c66"))
         (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3035") (unit 1)))))
@@ -375,11 +373,9 @@
         (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3036") (unit 1)))))
 (wire (pts (xy 203.2000 115.5700) (xy 203.2000 118.1100)) (stroke (width 0) (type default)) (uuid "e268fe0e-a82b-5c59-bf97-4d73e48adfac"))
 (label "MCU_PB15"  (at 203.2000 118.1100 0) (effects (font (size 0.65 0.65)) (justify left bottom)) (uuid "6a8478eb-3d13-52cc-b552-5355cfa33972"))
-(symbol (lib_id "Connector:TestPoint") (at 203.2 123.19 0) (unit 1)
-        (in_bom no) (on_board yes) (dnp no) (uuid "10490c5c-8b0b-573a-ac1f-7d49f988afd3") (property "Reference" "TP3037" (at 203.2 120.19 0) (effects (font (size 0.7 0.7)) )) (property "Value" "MCU_PD11" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) )) (property "Footprint" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Datasheet" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Manufacturer" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "MPN" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "LCSC" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "TME" "" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Source" "PCB fabrication" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Selection_status" "Specified" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "BOM_Item" "B136" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Review" "Logical access placeholder; final top contact/post or PCB pad at H02" (at 203.2 126.19 0) (effects (font (size 0.7 0.7)) (hide yes))) (pin "1" (uuid "a82a23ab-ad54-5b5e-92c2-ca7dd63c7fa5"))
-        (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3037") (unit 1)))))
-(wire (pts (xy 203.2000 123.1900) (xy 203.2000 125.7300)) (stroke (width 0) (type default)) (uuid "99e7a466-e932-5803-a79f-cddbb53d383e"))
-(label "MCU_PD11"  (at 203.2000 125.7300 0) (effects (font (size 0.65 0.65)) (justify left bottom)) (uuid "8c3901ee-9b31-51a9-98b3-1c6e5b18ed24"))
+
+
+
 (symbol (lib_id "Connector:TestPoint") (at 203.2 130.81 0) (unit 1)
         (in_bom no) (on_board yes) (dnp no) (uuid "664b86a0-f3c4-52b5-98a4-34b190e48dd1") (property "Reference" "TP3038" (at 203.2 127.81 0) (effects (font (size 0.7 0.7)) )) (property "Value" "MCU_PD12" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) )) (property "Footprint" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Datasheet" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Manufacturer" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "MPN" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "LCSC" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "TME" "" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Source" "PCB fabrication" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Selection_status" "Specified" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "BOM_Item" "B136" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (property "Review" "Logical access placeholder; final top contact/post or PCB pad at H02" (at 203.2 133.81 0) (effects (font (size 0.7 0.7)) (hide yes))) (pin "1" (uuid "682f9c7a-3666-5cc6-b270-4aea20b27ee3"))
         (instances (project "HP21xx_IO" (path "/268b0713-71ca-57e8-8875-18f18ac66ecf/2e82694c-661e-5113-8c9e-86fc24abb938" (reference "TP3038") (unit 1)))))

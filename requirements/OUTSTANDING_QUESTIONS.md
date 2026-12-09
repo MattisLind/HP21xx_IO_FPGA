@@ -22,7 +22,7 @@ revision **0.14, 2026-12-09**. See the [KiCad capture](../hardware/integrated/RE
   MCU/SD startup paths; 340,604 payload bytes in x4 at 20 MHz take
   about 34 ms to transfer alone, so configuration speed must be reviewed.
 
-The complete Usage-labelled pin maps now expose **26 MCU spare/conditional
+The complete Usage-labelled pin maps now expose **24 MCU spare/conditional
 pins**. SWD-only debug, HSWAPEN low, SUSPEND grounded, shared 50 MHz clock,
 single `HP21xx_IO_FPGA.cfg`, fitted AUX1/P67↔PB8 and AUX2/P74↔PB9 remain.
 The prototype

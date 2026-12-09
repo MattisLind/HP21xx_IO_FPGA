@@ -7,7 +7,7 @@ revision **0.14, 2026-12-09**. It defines the current component selections and
 pin allocation, four A3 schematic sheets, shared HP 21xx power/PG reset, Ethernet,
 USB-C/SD, RS-232 pendant, SWD-only MCU debug, FPGA JTAG and expansion area.
 All 100 STM32 and 144 FPGA package pins have a high-level **Usage** category.
-With active FSMC and fitted AUX1/AUX2, the MCU has **21 available plus five
+With active FSMC and fitted AUX1/AUX2, the MCU has **19 available plus five
 conditional expansion GPIOs**.
 The board uses one shared 50 MHz oscillator/fan-out, selected buck support
 parts, vertical keyed TME ZL231-14PG and ZL231-20PG programming headers

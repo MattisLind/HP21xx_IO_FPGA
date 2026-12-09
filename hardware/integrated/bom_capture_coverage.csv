@@ -81,10 +81,10 @@ B082,SN75185 +/-12V local bulk,2,2,C1027; C1028,Earlier capture count only; circ
 B083,UART buffer local bypass,2,2,C1029; C1030,Earlier capture count only; circuit/net/part reconciliation required
 B084,Pendant UART logic bias and default-disable positions,4,4,R1028; R1029; R1030; R1031,Earlier capture count only; circuit/net/part reconciliation required
 B085,UART hardware isolation enable network,,0,,Not captured; revision 0.10 requirement
-B086,Pendant +5V current-limited switch,1,0,,Not captured; revision 0.10 requirement
-B087,Pendant current-limit programming resistor,1,0,,Not captured; revision 0.10 requirement
-B088,Pendant switch input bypass,1,0,,Not captured; revision 0.10 requirement
-B089,Pendant protected-output local bulk,1,0,,Not captured; revision 0.10 requirement
+B086,Pendant +5V current-limited switch,1,1,U1008,Captured on the STM32 sheet.
+B087,Pendant current-limit programming resistor,1,1,R1333,Captured on the STM32 sheet.
+B088,Pendant switch input bypass,1,1,C1031,Captured on the STM32 sheet.
+B089,Pendant protected-output local bulk,1,1,C1032,Captured on the STM32 sheet.
 B090,Pendant and expansion RS232 line TVS candidates,8,0,,Not captured; revision 0.10 requirement
 B091,Pendant protected +5V connector TVS,1,0,,Not captured; revision 0.10 requirement
 B092,Ethernet RMII PHY,1,0,,Not captured; revision 0.10 requirement
@@ -142,3 +142,4 @@ B151,FPGA SPI activity LED buffer,1,1,U302,Captured in revision 0.12
 B152,Configuration expansion output buffer,1,1,U3301,Captured in revision 0.12
 B153,Configuration expansion enable gate,1,1,U3302,Captured in revision 0.12
 B154,Configuration expansion enable bias,1,1,R3301,Captured in revision 0.12
+B155,Pendant power enable and fault bias,2,2,R1334; R1335,Captured on the STM32 sheet.

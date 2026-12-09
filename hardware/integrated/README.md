@@ -45,7 +45,7 @@ complete the board placement and routing.
 | FPGA root | All 144 package pins across four units; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP 21xx/core power indicators; initial local bypassing. |
 | STM32 | All 100 package pins; independent 8 MHz crystal; shared +3V3; HRO USB-C and ESD/sense/Rd circuitry; SD-CARD 11P logical contact map, card switches and pulls; accepted SWD header; BOOT0/DEV jumpers; PG-qualified reset and button; SN75185 and pendant/spare receiver translation; MCU status indicator and separate RJ45 and 4P4C symbols. |
 | HP 21xx interface | All **43 receivers**, **24 drivers**, **four hex ACT04 ICs**, per-channel resistor/diode networks; logical 86-contact HP 21xx edge numbering; power entry and PON bus receiver. Driver-input pull-ups go to **+3V3_HP**. |
-| Expansion | Access to 31 FPGA/shared nets, 26 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; 30-contact edge and post allocation remain open. |
+| Expansion | Access to 31 FPGA/shared nets, 24 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; 30-contact edge and post allocation remain open. |
 
 Accepted purchasing
 identities are carried in `Manufacturer`, `MPN`, `LCSC`, `TME`, `Source` and
@@ -97,8 +97,8 @@ procurement/design baseline; do not order from the partial schematic BOM.
 - Capture Ethernet PHY, H1102NLT magnetics, PHY LED support,
   strap/termination/filtering and ESD/isolation circuitry. Those selected
   parts are still in the functional BOM, not silently omitted from the design.
-- Verify jack tails and cord continuity. Finish the protected +5 V feed and
-  hardware UART isolation.
+- Verify jack tails and cord continuity. Verify the TPS2553 current limit and short-circuit behavior.
+  Finish hardware UART isolation.
 - Reconcile remaining bulk/bypass, series-link and protection positions from
   the coverage CSV. The first pass intentionally does not auto-place every
   speculative BOM row as a disconnected symbol.

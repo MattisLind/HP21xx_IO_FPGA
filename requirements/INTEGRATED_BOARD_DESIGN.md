@@ -892,11 +892,23 @@ both jack samples before power, especially because the pendant's Adam Tech
 tail numbering is provisional. The word “straight” is insufficient to identify
 contact continuity. Mark the powered socket PENDANT/RS-232.
 
-Retain the proposed **TPS2553DBVR/C55266** current-limited +5 V switch.
-The pendant allocates **100 mA continuous provisionally**; measure its actual
-load and minimum supply at the end of the cable before selecting the limit.
-MPSI's approximately 0.27 A nominal limit is a reference, not an accepted
-limit for this board. The protected feed and UART isolation remain circuit work.
+Use the MPSI **TPS2553DBVR/C55266** circuit at **U1008**. Feed IN
+from the raw HP 21xx 4.85 V rail. Only the switched output feeds J1007
+contact 4. Fit 100 nF at IN and 4.7 µF at OUT, close to the switch and jack.
+
+| Function | Integrated-board connection |
+| --- | --- |
+| Current limit | 100 kΩ from ILIM to ground. About **0.27 A nominal** for the pendant's provisional **100 mA continuous** allocation. |
+| Enable | **PB10 (MCU pad 47)** drives active-high EN. A 10 kΩ pulldown keeps the switch off during reset. |
+| Fault | **PD11 (MCU pad 58)** reads the open-drain active-low fault output, pulled up to +3V3 through 10 kΩ. |
+
+The switch limits current if the cable shorts. The TPS2553 can resume after
+thermal shutdown, so integrated firmware should turn the output off on a
+persistent fault and apply a controlled retry policy. Configure the enable
+low before switching PB10 to output mode, then enable pendant power when
+the loader or application needs it. Measure the actual limit, short-circuit
+rail droop and recovery, cable voltage drop and pendant startup under load.
+[TI TPS2553 datasheet](https://www.ti.com/lit/ds/symlink/tps2553.pdf).
 
 The four cable conductors are **+5 V, GND, RS-232 TX and RS-232 RX**.
 Use **USART1 PA9/TX and PA10/RX**, through **TI SN75185DWR/C2671047**,
@@ -1077,12 +1089,12 @@ FPGA-JTAG outputs become inputs in DEV. The
 [CSV inventory](INTEGRATED_BOARD_STM32_PINS.csv) also records detailed notes.
 
 With all **19 FSMC pins active** and **AUX1/AUX2 fitted**, there are
-**21 available GPIOs plus five conditional GPIOs**, totaling **26 uncommitted
+**19 available GPIOs plus five conditional GPIOs**, totaling **24 uncommitted
 MCU pins**. PA15/PB3/PB4 are available because debug is **SWD only**;
 configure them as GPIO early and keep JTAG/SWO/parallel trace disabled.
 
-The pool is PA0, PA3, PA4, PA5, PA6, PA8, PA15; PB3, PB4, PB5, PB6, PB10,
-PB14, PB15; PC13, PC14, PC15; PD3, PD6, PD7, PD11, PD12, PD13; PE0, PE1,
+The pool is PA0, PA3, PA4, PA5, PA6, PA8, PA15; PB3, PB4, PB5, PB6,
+PB14, PB15; PC13, PC14, PC15; PD3, PD6, PD7, PD12, PD13; PE0, PE1,
 PE6. The **five conditional pins** are PC13–PC15 (drive/speed restrictions,
 no LSE crystal on PC14/15) and PE0/PE1 (optional FSMC byte enables).
 **PB8/PB9 are AUX1/AUX2**, excluded from this free pool. AUX and FSMC posts
@@ -1139,7 +1151,7 @@ per-pin voltage/load limits.
 | 44 | PE13 | FPGA-FSMC | FSMC_AD10 | I/O | Conditional |
 | 45 | PE14 | FPGA-FSMC | FSMC_AD11 | I/O | Conditional |
 | 46 | PE15 | FPGA-FSMC | FSMC_AD12 | I/O | Conditional |
-| 47 | PB10 | UNCOMMITTED | Spare GPIO | I/O | Yes |
+| 47 | PB10 | PENDANT-POWER | PENDANT_PWR_EN | O | No |
 | 48 | PB11 | ETHERNET | ETH_RMII_TX_EN | O | No |
 | 49 | VCAP_1 | POWER | Internal regulator output; local capacitor only | Power | No |
 | 50 | VDD | POWER | +3V3; all pins connected and locally decoupled | Power | No |
@@ -1150,7 +1162,7 @@ per-pin voltage/load limits.
 | 55 | PD8 | FPGA-FSMC | FSMC_AD13 | I/O | Conditional |
 | 56 | PD9 | FPGA-FSMC | FSMC_AD14 | I/O | Conditional |
 | 57 | PD10 | FPGA-FSMC | FSMC_AD15 | I/O | Conditional |
-| 58 | PD11 | UNCOMMITTED | Spare GPIO | I/O | Yes |
+| 58 | PD11 | PENDANT-POWER | PENDANT_FAULT_N | I | No |
 | 59 | PD12 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 60 | PD13 | UNCOMMITTED | Spare GPIO | I/O | Yes |
 | 61 | PD14 | FPGA-FSMC | FSMC_AD0 | I/O | Conditional |
@@ -1577,7 +1589,7 @@ grounded and single configuration file above are the current design.
 | H07 | 3.2.3 / 3.4 | Verify INIT_B/DONE/flash bias and the selected vertical IDC14/IDC20 key, pin 1 and mated clearance; verify startup bias, configuration rate and inactive HP 21xx states through reset/configuration/JTAG bridge use. |
 | H08 | 3.2.5 | Validate receiver/driver thresholds, rise/fall times, transistor/ACT loading, resistor package dissipation and HP 21xx timing under real loads. |
 | H09 | 3.3.3 / 3.3.4 | Finalize USB/SD edge footprints and ESD/ground routing. Validate active-low PB0 NPN VBUS sense, self-powered USB behavior, no backpower with HP 21xx off and SD switch/transient behavior on shared +3V3. |
-| H10 | 3.3.5 | Verify the installed 4P4C jack, numbered tails and cable continuity; set baud rate and protected +5 V budget. Allocate spare RS-232 channel connector contacts and validate receiver level translation, power-domain isolation and all loaded drivers. |
+| H10 | 3.3.5 | Verify the installed 4P4C jack, numbered tails and cable continuity; set baud rate and verify the protected +5 V limit and short-circuit behavior. Allocate spare RS-232 channel connector contacts and validate receiver level translation, power-domain isolation and all loaded drivers. |
 | H11 | 3.4 | Validate six edge-visible SMT LEDs, including exactly two power indicators; verify viewing angle with cables/card inserted. Reconcile revised quantities/designators/footprints and initial schematic; confirm exact JLCPCB/TME identities before purchase. |
 
 ### 5.2 Software and validation

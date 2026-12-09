@@ -135,13 +135,13 @@ base drive. The core LED branch itself loads +3V3.
 
 ## Decisions still needed before release
 
-Review the open UART, pendant current limit, Ethernet termination,
+Review the open UART, pendant current-limit validation, Ethernet termination,
 expansion hardware and programming header choices. Blank quantities denote
 unresolved counts. B001–B010 cover the two TLV62585 rails. B145–B150
 cover wired PGOOD and the independent reset branches. B151 buffers the
 P61/IO3 activity LED. Validate startup and the shared rail under load.
 
-The expansion requirement includes 31 FPGA/shared nets, 26 MCU spare nets,
+The expansion requirement includes 31 FPGA/shared nets, 24 MCU spare nets,
 six spare RS-232 logic nodes, six RS-232 line nodes, grounds and supply access.
 Do not count AUX1/AUX2 twice. The top connector allocation and proper
 wire-wrap post fit/height are layout decisions; the prototype's 5,379 pad

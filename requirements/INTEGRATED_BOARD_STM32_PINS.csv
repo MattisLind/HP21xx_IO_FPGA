@@ -45,7 +45,7 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 44,PE13,FPGA-FSMC,FSMC_AD10,I/O,Allocated,Conditional,P85; complete transport must be released before expansion reuse
 45,PE14,FPGA-FSMC,FSMC_AD11,I/O,Allocated,Conditional,P84; complete transport must be released before expansion reuse
 46,PE15,FPGA-FSMC,FSMC_AD12,I/O,Allocated,Conditional,P83; complete transport must be released before expansion reuse
-47,PB10,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — I2C2_SCL, SPI2_SCK, TIM2_CH3, USART3_TX"
+47,PB10,PENDANT-POWER,PENDANT_PWR_EN,O,Allocated,No,Active high. External 10 kΩ pulldown holds TPS2553 off at reset.
 48,PB11,ETHERNET,ETH_RMII_TX_EN,O,Allocated,No,AF11; Shared +3V3; respect PHY reset and clock timing
 49,VCAP_1,POWER,Internal regulator output; local capacitor only,Power,Required support,No,Not expansion I/O
 50,VDD,POWER,+3V3; all pins connected and locally decoupled,Power,Required support,No,Not expansion I/O
@@ -56,7 +56,7 @@ Package_pin,Pin_name,Usage,Function,Direction,Status,Expansion,Notes
 55,PD8,FPGA-FSMC,FSMC_AD13,I/O,Allocated,Conditional,P82; complete transport must be released before expansion reuse
 56,PD9,FPGA-FSMC,FSMC_AD14,I/O,Allocated,Conditional,P81; complete transport must be released before expansion reuse
 57,PD10,FPGA-FSMC,FSMC_AD15,I/O,Allocated,Conditional,P80; complete transport must be released before expansion reuse
-58,PD11,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,General GPIO; alternate functions per ST table — USART3_CTS
+58,PD11,PENDANT-POWER,PENDANT_FAULT_N,I,Allocated,No,TPS2553 open-drain fault. External 10 kΩ pull-up to +3V3.
 59,PD12,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,"General GPIO; alternate functions per ST table — TIM4_CH1, USART3_RTS"
 60,PD13,UNCOMMITTED,Spare GPIO,I/O,Available,Yes,General GPIO; alternate functions per ST table — TIM4_CH2
 61,PD14,FPGA-FSMC,FSMC_AD0,I/O,Allocated,Conditional,P100; complete transport must be released before expansion reuse
