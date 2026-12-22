@@ -143,3 +143,5 @@ B152,Configuration expansion output buffer,1,1,U3301,Captured in revision 0.12
 B153,Configuration expansion enable gate,1,1,U3302,Captured in revision 0.12
 B154,Configuration expansion enable bias,1,1,R3301,Captured in revision 0.12
 B155,Pendant power enable and fault bias,2,2,R1334; R1335,Captured on the STM32 sheet.
+B156,Bench power connector,1,1,J2002,Captured and provisionally placed.
+B157,Bench input reverse-polarity PMOS,1,1,Q2121,Captured and provisionally placed.

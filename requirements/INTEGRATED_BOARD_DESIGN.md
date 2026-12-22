@@ -75,7 +75,7 @@ HP 13210/7900 disk emulation is the first application, not the hardware's scope.
 | Expansion | Expose unused FPGA and STM32 GPIO and reusable FSMC at wire-wrap posts. Route a selected subset to a **30-contact EDAC 341 card edge**, replacing the 48-contact I/O edge connection. Use buffered outputs on shared configuration nets and conditional inputs on M0/M1. FPGA TAP pins remain dedicated. |
 | Ethernet | STM32 RMII → LAN8720A → Pulse H1102NLT external magnetics → Adam Tech MTJ-885X1 8P8C from TME. |
 | Mechanical height | **5/8 inch (15.875 mm ≈ 15.9 mm) card pitch**, **1.6 mm PCB**; allow **at most 12.8 mm above the component-side PCB surface**, accounting for the adjacent card's solder-side leads. |
-| Power | HP 21xx supplies all board power: one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP 21xx terminations; +28 V unused. |
+| Power | The HP 21xx supplies installed operation. A protected JST PH input supports standalone programming. The board uses one shared **+3V3** buck and one **+1V2_FPGA** buck, both with open-drain PG. USB VBUS is sensed only. ±12 V supplies RS-232; −2 V supplies HP 21xx terminations; +28 V unused. |
 | Access and indication | From one extractor to the other: **RJ45 → 4P4C → 30-contact card edge → SD → USB-C**. USB-C remains beside the right extractor, nearest the opposite extractor. Set six SMT status LEDs back behind the 30-contact card edge with visible sight lines. Retain vertical keyed IDC14/IDC20 programming headers from TME. A seated SD card must fit inside the PCB perimeter. |
 | Schematic organization | Four **A3** sheets: FPGA; STM32 and its peripherals; HP 21xx connector/receivers/drivers; top connector/expansion/wire-wrap. |
 
@@ -770,18 +770,31 @@ these support selections remain provisional. RTC crystal/battery support is
 open; no RTC requirement was agreed. [ST hardware guide][stm32-hw],
 [bootloader clock requirements][an2606].
 
-**Proposed bench programming input**
+**Bench programming input and reverse-polarity protection**
 
-For standalone programming, consider a vertical two-pin JST VH **B2P-VH**
-with a **VHR-2N** housing and matching contacts for 20 AWG wire. Feed the
-existing HP 21xx +4.85 V node and ground from a regulated, current-limited
-4.85 V supply. The two buck rails account for about **2.10 A** at the design
-load. A 3 A bench supply is a reasonable starting capacity for programming.
-Use a direct parallel connection only when the board is physically out of
-the HP 21xx minicomputer. Simultaneous connection would require source isolation. This input
-supplies only the 4.85 V rail for programming. The HP 21xx −2 V and ±12 V rails
-are still absent, so it does not support full interface testing. Check
-mated height and clearance before selecting the connector position.
+J2002 matches the HP 9835 RAM/ROM card. Use the vertical through-hole
+**JST PH B2B-PH-K-S (LF)(SN)**, 2.00 mm pitch, with a PHR-2 housing.
+Pin 1 is regulated 4.85–5.0 V and pin 2 is ground. JST rates the PH
+connection for **2 A with 24 AWG**. Set a bench current limit below that
+rating and use the connector for standalone programming. The two buck
+rails alone can draw about 2.10 A at their combined design load. Use
+the backplane supply for full-load testing.
+
+J2001 contacts 39 and 40 feed the common `HP_5V` rail directly.
+J2002 pin 1 feeds the drain of **Q2121, AO3401A (LCSC C15127)**.
+The source feeds `HP_5V` and the gate is grounded. With correct polarity,
+the body diode starts the rail and the PMOS turns on. With the bench leads
+reversed and no backplane supply, the diode blocks and the PMOS stays off.
+
+Use the bench input only with the card removed from the HP 21xx. The
+circuit protects against reversed bench leads. It provides no isolation
+between two live supplies, and the backplane can energize the bench
+connector. Verify correct and reversed polarity with a current-limited
+supply before connecting the programmer. The bench input supplies only
+the 5 V rail for programming.
+
+[JST PH datasheet](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf) ·
+[AO3401A datasheet](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf).
 
 #### 3.3.3 USB-C and USB protection
 
@@ -893,7 +906,7 @@ tail numbering is provisional. The word “straight” is insufficient to identi
 contact continuity. Mark the powered socket PENDANT/RS-232.
 
 Use the MPSI **TPS2553DBVR/C55266** circuit at **U1008**. Feed IN
-from the raw HP 21xx 4.85 V rail. Only the switched output feeds J1007
+from the board-side `HP_5V` rail. Only the switched output feeds J1007
 contact 4. Fit 100 nF at IN and 4.7 µF at OUT, close to the switch and jack.
 
 | Function | Integrated-board connection |

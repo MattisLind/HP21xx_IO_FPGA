@@ -28,6 +28,10 @@ installed offset and check both extractors, cable insertion and latch sweep,
 SD withdrawal and the LED sight lines. The EDAC socket and printed hood need a fit check, and contact
 assignment is still open. The former 48-way I/O tongue is replaced with a 44.60 mm wide tongue. The straight service edge spans the measured 145.2 mm between extractors. The nominal body gaps are about 1.1 mm from the left extractor to RJ45 and 1.2 mm from RJ45 to the pendant jack in plan view.
 
+J2002 is a vertical two-pin JST PH bench input near the HP 21xx backplane
+fingers. Q2121 is the grounded-gate AO3401A for reverse-polarity protection.
+Use the bench input with the card removed from the HP 21xx.
+
 ## Electrical capture status
 
 [Design revision 0.13](../../requirements/INTEGRATED_BOARD_DESIGN.md) is
