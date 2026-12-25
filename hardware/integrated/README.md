@@ -42,12 +42,18 @@ M0 and M1 are conditional inputs, with 10 kΩ straps at R6/R7. P143 is spare.
 The PCB remains a placement draft. Fit-check the jack and plug clearances, then
 complete the board placement and routing.
 
-## Four A3 sheets
+## Four schematic sheets
+
+The HP interface uses A2 to preserve the spacing of the original circuits.
+The other sheets use A3. Each receiver has a series diode from the NPN
+emitter (anode) to ground (cathode), as in HP21xxReceiverDriver revision
+`fc92e9d4`. This corrects the base-to-emitter clamp in the initial capture.
+Each ACT04 input retains its 2 kΩ pull-up to +3V3.
 
 | Drawing | Captured contents |
 | --- | --- |
-| FPGA root | All 144 package pins across four units; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP 21xx/core power indicators; initial local bypassing. |
-| STM32 | All 100 package pins; independent 8 MHz crystal; shared +3V3; HRO USB-C and ESD/sense/Rd circuitry; SD-CARD 11P logical contact map, card switches and pulls; accepted SWD header; BOOT0/DEV jumpers; PG-qualified reset and button; SN75185 and pendant/spare receiver translation; MCU status indicator and separate RJ45 and 4P4C symbols. |
+| FPGA root | All 144 package pins on one symbol; two buck regulators; SPI configuration flash and bias; shared 50 MHz oscillator/fan-out and series positions; accepted FPGA JTAG header; 21 FSMC/AUX disconnect links; FPGA status and HP 21xx/core power indicators; initial local bypassing. |
+| STM32 | All 100 package pins on one symbol; independent 8 MHz crystal; shared +3V3; HRO USB-C and ESD/sense/Rd circuitry; SD-CARD 11P logical contact map, card switches and pulls; accepted SWD header; BOOT0/DEV jumpers; PG-qualified reset and button; SN75185 and pendant/spare receiver translation; MCU status indicator and separate RJ45 and 4P4C symbols. |
 | HP 21xx interface | All **43 receivers**, **24 drivers**, **four hex ACT04 ICs**, per-channel resistor/diode networks; logical 86-contact HP 21xx edge numbering; power entry and PON bus receiver. Driver-input pull-ups go to **+3V3_HP**. |
 | Expansion | Access to 31 FPGA/shared nets, 24 MCU spare nets and 12 spare RS-232 nodes. Test-point symbols are logical access placeholders; 30-contact edge and post allocation remain open. |
 

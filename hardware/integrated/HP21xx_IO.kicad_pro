@@ -240,7 +240,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "0.1 capture"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -502,7 +502,8 @@
         "track_width": 0.25,
         "tuning_profile": "",
         "via_diameter": 0.6,
-        "via_drill": 0.3
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -651,13 +652,30 @@
       {
         "filename": "HP21xx_IO.kicad_sch",
         "name": "HP21xx_IO",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "268b0713-71ca-57e8-8875-18f18ac66ecf"
       }
     ],
-    "used_designators": "",
+    "used_designators": "#PWR1-19",
     "variants": []
   },
-  "sheets": [],
+  "sheets": [
+    [
+      "268b0713-71ca-57e8-8875-18f18ac66ecf",
+      "HP21xx_IO"
+    ],
+    [
+      "489c252f-eb9b-5753-837c-30911ba2c86f",
+      "STM32"
+    ],
+    [
+      "76e7e616-d3f1-5983-8f03-3e2355efd57c",
+      "HP_Interface"
+    ],
+    [
+      "2e82694c-661e-5113-8c9e-86fc24abb938",
+      "Expansion"
+    ]
+  ],
   "text_variables": {},
   "tuning_profiles": {
     "meta": {

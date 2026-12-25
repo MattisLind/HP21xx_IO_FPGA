@@ -53,7 +53,7 @@ The HP 21xx interface is derived from the locally saved
 
 | Circuit | Per channel | Board total |
 | --- | --- | --- |
-| Receiver | One NPN, one reverse-BE clamp diode, 1 kΩ base series, 2 kΩ input termination, 220 Ω collector pull-up | 43 of each |
+| Receiver | One NPN, one series emitter diode, 1 kΩ base series, 2 kΩ input termination, 220 Ω collector pull-up | 43 of each |
 | Driver | One NPN, one Schottky base clamp, 22 Ω collector feed, 220 Ω base bias, 2 kΩ logic-input pull-up | 24 of each |
 | Driver logic | Six ACT inverters per IC | Four 74ACT04 ICs |
 
